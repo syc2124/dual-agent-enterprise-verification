@@ -4,8 +4,8 @@
 
 ## 当前状态
 
-- 当前总体进度：**约 94%**（规划估算）
-- 当前阶段：新版本 40 案例冻结回归完成，三种模式均无准确率退化
+- 当前总体进度：**约 95%**（规划估算）
+- 当前阶段：新版本 40 案例冻结回归完成，等待人工基线后半部分
 - 课程展示日期：2026 年 12 月 8 日
 - 作者顺序：李欣锐、张美雯
 
@@ -122,6 +122,7 @@ python -m src.dual_agent.cli simulate-commit `
 
 快速人工基线采用两人并行：
 
+- 运行 `python -m src.dual_agent.cli build-manual-baseline` 生成本地页面。
 - 李欣锐：打开 `app/manual_baseline.html`，完成案例01–05。
 - 张美雯：打开 `app/manual_baseline_zhang.html`，完成案例06–10。
 
