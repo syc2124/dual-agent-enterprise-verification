@@ -1,0 +1,23 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .models import CaseManifest
+
+
+def load_manifest(case_path: Path) -> CaseManifest:
+    return CaseManifest.model_validate_json(case_path.read_text(encoding="utf-8"))
+
+
+def load_archive(case_path: Path, manifest: CaseManifest) -> dict:
+    archive_path = (case_path.parent / manifest.archive_path).resolve()
+    return json.loads(archive_path.read_text(encoding="utf-8"))
+
+
+def load_material_texts(case_path: Path, manifest: CaseManifest) -> dict[str, str]:
+    texts: dict[str, str] = {}
+    for material in manifest.materials:
+        path = (case_path.parent / material.path).resolve()
+        texts[material.document_id] = path.read_text(encoding="utf-8")
+    return texts

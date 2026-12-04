@@ -1,0 +1,4126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工e智录 · 核验工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --navy: #132f58;
+      --navy-2: #1b3b6d;
+      --ink: #182333;
+      --muted: #667386;
+      --line: #dfe6ee;
+      --canvas: #eef3f8;
+      --panel: #ffffff;
+      --blue: #397fba;
+      --blue-soft: #e9f2fa;
+      --green: #24745b;
+      --green-soft: #e9f5ef;
+      --amber: #9b5b12;
+      --amber-soft: #fff3de;
+      --red: #b13c37;
+      --red-soft: #fcebea;
+      --shadow: 0 18px 48px rgba(26, 54, 86, .10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(137, 180, 215, .22), transparent 32rem),
+        var(--canvas);
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button, select, input { outline: none; }
+    :focus-visible { box-shadow: 0 0 0 3px rgba(57, 127, 186, .28) !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      color: white;
+      background:
+        linear-gradient(110deg, rgba(255,255,255,.08), transparent 34%),
+        var(--navy);
+      box-shadow: 0 7px 24px rgba(12, 32, 60, .2);
+    }
+    .topbar-inner {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .brand { display: flex; gap: 13px; align-items: center; min-width: 0; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font: 800 22px/1 Georgia, serif;
+      color: var(--navy);
+      background: white;
+      box-shadow: 0 5px 20px rgba(0,0,0,.16);
+    }
+    .brand h1 { margin: 0; font-size: 23px; letter-spacing: .08em; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: rgba(255,255,255,.7); }
+    .case-picker {
+      appearance: none;
+      min-width: 255px;
+      margin-left: auto;
+      padding: 11px 38px 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,.25);
+      background:
+        linear-gradient(45deg, transparent 50%, rgba(255,255,255,.76) 50%) calc(100% - 17px) 50% / 6px 6px no-repeat,
+        linear-gradient(135deg, rgba(255,255,255,.76) 50%, transparent 50%) calc(100% - 11px) 50% / 6px 6px no-repeat,
+        rgba(255,255,255,.09);
+      color: white;
+    }
+    .case-picker option { color: var(--ink); background: white; }
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.28);
+      color: white;
+      background: rgba(255,255,255,.1);
+      font-size: 18px;
+    }
+
+    main { max-width: 1500px; margin: 0 auto; padding: 26px 28px 42px; }
+    .case-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .case-head h2 { margin: 7px 0 6px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.03em; }
+    .case-head p { margin: 0; color: var(--muted); font-size: 14px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(26,54,86,.06);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .route-strip {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(8px);
+      margin-bottom: 16px;
+    }
+    .route-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; background: var(--blue-soft); color: var(--blue);
+      flex: 0 0 auto;
+    }
+    .route-copy { min-width: 0; }
+    .route-copy strong { display: block; font-size: 13px; }
+    .route-copy span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .route-level {
+      margin-left: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--panel);
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(26,54,86,.05);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .summary-card:hover { transform: translateY(-2px); border-color: #b8cbe0; box-shadow: var(--shadow); }
+    .summary-card.active { border-color: currentColor; }
+    .summary-number { display: block; font-size: 27px; font-weight: 850; letter-spacing: -.03em; }
+    .summary-label { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .summary-card.submitable { color: var(--green); }
+    .summary-card.needs_confirmation { color: var(--amber); }
+    .summary-card.needs_evidence { color: var(--blue); }
+    .summary-card.prohibited { color: var(--red); }
+    .summary-card .summary-label { color: inherit; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 294px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .materials { overflow: hidden; }
+    .panel-head {
+      padding: 18px 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-head h3 { margin: 0; font-size: 15px; }
+    .panel-head span { color: var(--muted); font-size: 11px; }
+    .material-list { padding: 0 12px 12px; display: grid; gap: 8px; }
+    .material {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfe;
+      color: var(--ink);
+      text-align: left;
+      padding: 11px;
+      transition: .18s ease;
+    }
+    .material:hover { transform: translateX(3px); border-color: #b7c9dc; background: white; }
+    .material.missing { border-style: dashed; color: var(--red); background: #fffafa; }
+    .file-icon {
+      position: relative;
+      width: 30px; height: 36px; border-radius: 6px;
+      border: 1.5px solid currentColor; opacity: .8;
+    }
+    .file-icon::after { content: ""; position: absolute; left: 6px; right: 6px; top: 13px; border-top: 1.5px solid currentColor; box-shadow: 0 6px currentColor; }
+    .material-title { display: block; font-size: 13px; font-weight: 750; }
+    .material-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .material-arrow { color: #9aabba; font-size: 16px; }
+    .material-note {
+      margin: 0 18px 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 11px;
+    }
+
+    .verification { min-width: 0; overflow: hidden; }
+    .verify-tools {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .search {
+      position: relative;
+      min-width: 190px;
+      flex: 1;
+    }
+    .search input {
+      width: 100%;
+      padding: 10px 12px 10px 34px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    .search::before {
+      content: "⌕";
+      position: absolute;
+      left: 12px; top: 8px;
+      color: #8797a8;
+      font-size: 17px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      transition: .16s ease;
+    }
+    .filter-chip:hover, .filter-chip.active { border-color: var(--navy); color: var(--navy); background: #f2f6fa; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 11px 13px;
+      text-align: left;
+      color: #748294;
+      font-size: 10px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 12px 13px; border-bottom: 1px solid #edf1f5; vertical-align: middle; }
+    .field-row { cursor: pointer; transition: background .16s ease; }
+    .field-row:hover { background: #f8fbfd; }
+    .field-row:focus-within { background: #f5f9fc; }
+    .field-name { font-weight: 750; font-size: 12px; }
+    .field-name-line { display: flex; align-items: center; gap: 9px; }
+    .confirm-check {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--navy);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .confirm-placeholder { width: 15px; flex: 0 0 auto; }
+    .field-value { font-size: 12px; max-width: 260px; word-break: break-word; }
+    .muted { color: var(--muted); }
+    .source-button {
+      border: 0; padding: 4px 0; color: var(--blue); background: none;
+      font-size: 11px; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 800;
+      white-space: nowrap;
+    }
+    .status-badge.submitable { color: var(--green); background: var(--green-soft); }
+    .status-badge.needs_confirmation { color: var(--amber); background: var(--amber-soft); }
+    .status-badge.needs_evidence { color: var(--blue); background: var(--blue-soft); }
+    .status-badge.prohibited { color: var(--red); background: var(--red-soft); }
+    .reason-cell { color: #526173; font-size: 11px; line-height: 1.5; max-width: 390px; }
+    .detail-row td { padding: 0; background: #f7fafc; }
+    .detail-box {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 18px 16px;
+      border-left: 3px solid #b6cde2;
+      color: var(--muted);
+      font-size: 11px;
+      animation: unfold .2s ease both;
+    }
+    .detail-box strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 11px; }
+    .empty-state { display: none; padding: 44px 20px; text-align: center; color: var(--muted); }
+    .empty-state.visible { display: block; }
+    .table-foot {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .export-button {
+      border: 1px solid var(--navy);
+      background: var(--navy);
+      color: white;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 750;
+      transition: .16s ease;
+    }
+    .export-button:hover { background: var(--navy-2); transform: translateY(-1px); }
+    .secondary-button {
+      border: 1px solid #b8cbe0;
+      background: white;
+      color: var(--navy);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .secondary-button:disabled { opacity: .45; cursor: not-allowed; }
+    .button-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .compare-box, .legend-box { padding: 18px; }
+    .section-title { margin: 0 0 14px; font-size: 14px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .compare-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+    .compare-card.active { border-color: #8cb2d4; background: #f4f9fd; }
+    .compare-label { font-size: 11px; color: var(--muted); }
+    .compare-value { font-size: 18px; font-weight: 850; margin-top: 5px; }
+    .bar-track { height: 5px; border-radius: 10px; background: #e7edf3; margin-top: 9px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: inherit; background: var(--blue); width: 0; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+    .legend-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; color: var(--muted); font-size: 11px; }
+    .legend-item { display: flex; gap: 8px; align-items: center; }
+    .legend-key { width: 10px; height: 10px; border-radius: 3px; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 29, 48, .3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .drawer {
+      position: fixed;
+      z-index: 50;
+      top: 0; right: 0; bottom: 0;
+      width: min(440px, 92vw);
+      background: white;
+      box-shadow: -20px 0 60px rgba(20, 40, 65, .18);
+      transform: translateX(104%);
+      transition: transform .24s cubic-bezier(.2,.8,.2,1);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-head {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h3 { margin: 0; font-size: 16px; }
+    .close-button { border: 0; background: #f1f5f8; color: var(--muted); border-radius: 9px; width: 34px; height: 34px; }
+    .drawer-body { padding: 22px; overflow-y: auto; }
+    .evidence-label { color: var(--blue); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .evidence-title { margin: 7px 0 4px; font-size: 19px; }
+    .evidence-meta { color: var(--muted); font-size: 11px; }
+    .quote {
+      margin: 22px 0;
+      padding: 18px;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      background: #f3f8fc;
+      line-height: 1.8;
+      font-size: 13px;
+    }
+    .drawer-field {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 12px;
+    }
+    .drawer-field dt { color: var(--muted); }
+    .drawer-field dd { margin: 0; word-break: break-word; }
+    .replay-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: grid;
+      place-items: center;
+      background: rgba(238, 243, 248, .66);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .16s ease;
+    }
+    .replay-layer.visible { opacity: 1; pointer-events: auto; }
+    .replay-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid #dbe6f0; border-top-color: var(--blue);
+      animation: spin .7s linear infinite;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      translate: -50% 20px;
+      z-index: 60;
+      color: white;
+      background: #172d4b;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.visible { opacity: 1; translate: -50% 0; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes unfold { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .field-row { animation: rowIn .24s ease both; }
+
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: 250px minmax(0,1fr); }
+      .reason-cell { min-width: 220px; }
+    }
+    @media (max-width: 820px) {
+      .topbar-inner { flex-wrap: wrap; padding: 14px 16px; }
+      .case-picker { order: 4; width: 100%; }
+      main { padding: 20px 16px 34px; }
+      .case-head { align-items: flex-start; flex-direction: column; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .workspace, .bottom-grid { grid-template-columns: 1fr; }
+      .materials .material-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .detail-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .brand p { display: none; }
+      .summary-grid { gap: 8px; }
+      .summary-card { padding: 11px; }
+      .summary-number { font-size: 23px; }
+      .materials .material-list { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      table, thead, tbody, tr, td { display: block; }
+      thead { display: none; }
+      .field-row {
+        position: relative;
+        padding: 13px 14px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .field-row td { padding: 2px 0; border: 0; }
+      .field-row td:first-child { padding-right: 92px; }
+      .field-row td:nth-child(4) { position: absolute; top: 11px; right: 12px; width: auto; }
+      .field-row td:nth-child(2)::before { content: "拟提交值  "; color: var(--muted); font-size: 10px; }
+      .field-row td:nth-child(3)::before { content: "来源  "; color: var(--muted); font-size: 10px; }
+      .field-value, .reason-cell { max-width: none; }
+      .reason-cell { display: block; margin-top: 4px; padding-left: 2px; }
+      .detail-row td { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">e</div>
+        <div>
+          <h1>工e智录</h1>
+          <p>企业客户资料核验工作台</p>
+        </div>
+      </div>
+      <select class="case-picker" id="caseSelect" aria-label="选择演示案例"></select>
+      <button class="icon-button" id="replayButton" title="重新播放核验结果" aria-label="重新播放核验结果">↻</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="case-head">
+      <div>
+        <div class="eyebrow"><span id="caseId"></span><span>·</span><span id="scenario"></span></div>
+        <h2 id="companyName"></h2>
+        <p id="taskDescription"></p>
+      </div>
+      <div class="status-pill" id="overallPill"><span class="status-dot"></span><span></span></div>
+    </section>
+
+    <section class="route-strip" aria-label="风险路由结果">
+      <div class="route-icon">⌁</div>
+      <div class="route-copy">
+        <strong>风险自适应路由 <span id="routeAgent"></span></strong>
+        <span id="routeReason"></span>
+      </div>
+      <span class="route-level" id="routeLevel"></span>
+    </section>
+
+    <section class="summary-grid" aria-label="核验状态统计">
+      <button class="summary-card submitable" data-status="submitable">
+        <span class="summary-number" id="countSubmitable">0</span>
+        <span class="summary-label"><span class="status-dot"></span>可提交</span>
+      </button>
+      <button class="summary-card needs_confirmation" data-status="needs_confirmation">
+        <span class="summary-number" id="countConfirmation">0</span>
+        <span class="summary-label"><span class="status-dot"></span>需确认</span>
+      </button>
+      <button class="summary-card needs_evidence" data-status="needs_evidence">
+        <span class="summary-number" id="countEvidence">0</span>
+        <span class="summary-label"><span class="status-dot"></span>需补证</span>
+      </button>
+      <button class="summary-card prohibited" data-status="prohibited">
+        <span class="summary-number" id="countProhibited">0</span>
+        <span class="summary-label"><span class="status-dot"></span>禁止写入</span>
+      </button>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel materials">
+        <div class="panel-head">
+          <h3>材料清单</h3>
+          <span id="materialSummary"></span>
+        </div>
+        <div class="material-list" id="materialList"></div>
+        <p class="material-note">点击材料可查看与它关联的字段证据。系统只生成模拟变更集，不连接或修改真实银行系统。</p>
+      </aside>
+
+      <section class="panel verification">
+        <div class="panel-head">
+          <h3>逐字段核验</h3>
+          <span>点击字段行展开判断依据</span>
+        </div>
+        <div class="verify-tools">
+          <label class="search">
+            <input id="searchInput" type="search" placeholder="搜索字段、取值或理由" aria-label="搜索字段">
+          </label>
+          <div class="filter-group" id="filterGroup">
+            <button class="filter-chip active" data-filter="all">全部 <b id="filterAll"></b></button>
+            <button class="filter-chip" data-filter="submitable">可提交 <b id="filterSubmitable"></b></button>
+            <button class="filter-chip" data-filter="needs_confirmation">需确认 <b id="filterConfirmation"></b></button>
+            <button class="filter-chip" data-filter="needs_evidence">需补证 <b id="filterEvidence"></b></button>
+            <button class="filter-chip" data-filter="prohibited">禁止写入 <b id="filterProhibited"></b></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>字段</th><th>拟提交值</th><th>来源</th><th>状态</th><th>判断理由</th></tr>
+            </thead>
+            <tbody id="fieldRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">没有符合当前筛选条件的字段。</div>
+        </div>
+        <div class="table-foot">
+          <span id="visibleCount"></span>
+          <div class="button-row">
+            <span class="muted" id="selectionCount">已选 0 项可写回</span>
+            <button class="secondary-button" id="prepareButton" disabled>生成确认包</button>
+            <button class="export-button" id="exportButton">下载 changes.json</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel compare-box">
+        <h3 class="section-title">同一案例的三组对照</h3>
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+      <div class="panel legend-box">
+        <h3 class="section-title">这套系统做了什么</h3>
+        <div class="legend-list">
+          <div class="legend-item"><span class="legend-key" style="background:var(--green)"></span>逐字段来源定位</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--amber)"></span>多材料交叉核查</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--blue)"></span>风险触发二次判断</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--red)"></span>明确阻止错误写回</div>
+        </div>
+        <p class="material-note" style="margin:18px 0 0;padding-top:14px">页面读取正式冻结测试记录。自适应模式仅在冲突、缺失或低置信度时调用核查智能体。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">原文证据</h3>
+      <button class="close-button" id="drawerClose" aria-label="关闭证据抽屉">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="replay-layer" id="replayLayer" aria-hidden="true">
+    <div class="replay-card"><span class="spinner"></span><span id="replayText">正在回放正式核验结果…</span></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script id="report-data" type="application/json">{
+  "generatedAt": "2026-12-04T11:06:51.685492+08:00",
+  "datasetHash": "c3c794f13140cede7ff288ec8431018d1be7e425af2605b88c044b0fedcfccc7",
+  "model": "deepseek-flash",
+  "cases": [
+    {
+      "caseId": "TEST-001",
+      "runId": "20261204-102806-TEST-001-adaptive",
+      "scenario": "clean",
+      "scenarioLabel": "常规经营地址变更",
+      "companyName": "杭州启衡精密机械有限公司",
+      "description": "地址变更材料齐全，联系人及账户信息与既有档案一致。",
+      "taskType": "经营地址变更",
+      "report": {
+        "case_id": "TEST-001",
+        "task_type": "经营地址变更",
+        "generated_at": "2026-12-04T10:28:06.499868+08:00",
+        "model": "deepseek-flash",
+        "mode": "adaptive",
+        "routing": {
+          "policy_version": "risk-router-v1",
+          "triggered": false,
+          "risk_level": "low",
+          "reasons": [],
+          "verification_agent_used": false,
+          "note": "未发现需要第二次独立判断的歧义，使用单模型提取与确定性规则。"
+        },
+        "summary": {
+          "submitable": 19,
+          "needs_confirmation": 1,
+          "needs_evidence": 0,
+          "prohibited": 0,
+          "total": 20,
+          "overall_action": "建议客户经理确认后提交。"
+        },
+        "items": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "proposed_value": "杭州启衡精密机械有限公司",
+            "archive_value": "杭州启衡精密机械有限公司",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：杭州启衡精密机械有限公司"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "杭州启衡精密机械有限公司",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "proposed_value": "91330112R2MJA8EG73",
+            "archive_value": "91330112R2MJA8EG73",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112R2MJA8EG73"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "91330112R2MJA8EG73",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "proposed_value": "杭州市临安区青山路19号",
+            "archive_value": "杭州市临安区青山路19号",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路19号"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "杭州市临安区青山路19号",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "proposed_value": "杭州市临安区科技大道61号",
+            "archive_value": "杭州市临安区青山路19号",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道61号"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "杭州市临安区科技大道61号",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "proposed_value": "刘泽",
+            "archive_value": "刘泽",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：刘泽"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "刘泽",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "proposed_value": "33011219920423260X",
+            "archive_value": "33011219920423260X",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219920423260X"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "33011219920423260X",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "proposed_value": "周然",
+            "archive_value": "周然",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：周然"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "周然",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "proposed_value": "13700000001",
+            "archive_value": "13700000001",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000001"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "13700000001",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "proposed_value": "2018-06-12",
+            "archive_value": "2018-06-12",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "2018-06-12",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "archive_value": "机械零部件加工、销售及技术服务",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "机械零部件加工、销售及技术服务",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "proposed_value": "500万元人民币",
+            "archive_value": "500万元人民币",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "500万元人民币",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "proposed_value": "通用设备制造业",
+            "archive_value": "通用设备制造业",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "通用设备制造业",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "proposed_value": "1280",
+            "archive_value": "1190",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            },
+            "status": "needs_confirmation",
+            "reason": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "suggested_value": "1280",
+            "action": "请客户经理核对材料差异",
+            "rule_ids": [
+              "R007_ARCHIVE_CONFLICT"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "proposed_value": "2025年度",
+            "archive_value": "2025年度",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "2025年度",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "proposed_value": "CNY",
+            "archive_value": "CNY",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "CNY",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "proposed_value": "万元",
+            "archive_value": "万元",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "万元",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "proposed_value": "中国工商银行苏州工业园区支行",
+            "archive_value": "中国工商银行苏州工业园区支行",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行苏州工业园区支行"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "中国工商银行苏州工业园区支行",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "proposed_value": "12020211099000001",
+            "archive_value": "12020211099000001",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000001"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "12020211099000001",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "proposed_value": "2026-11-21",
+            "archive_value": "2026-08-01",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "2026-11-21",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "proposed_value": "v7",
+            "archive_value": "v7",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "v7",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          }
+        ],
+        "rule_findings": [
+          {
+            "rule_id": "R007_ARCHIVE_CONFLICT",
+            "field": "revenue",
+            "document_id": null,
+            "severity": "warning",
+            "message": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。"
+          }
+        ],
+        "runtime_seconds": 9.401,
+        "estimated_cost_cny": 0.021912
+      },
+      "changes": {
+        "case_id": "TEST-001",
+        "generated_at": "2026-12-04T10:28:06.499868+08:00",
+        "export_mode": "simulation_only",
+        "direct_write_allowed": false,
+        "note": "仅用于模拟核验，不连接或直接修改任何真实银行系统。",
+        "changes": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "old_value": "杭州启衡精密机械有限公司",
+            "proposed_value": "杭州启衡精密机械有限公司",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：杭州启衡精密机械有限公司"
+            }
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "old_value": "91330112R2MJA8EG73",
+            "proposed_value": "91330112R2MJA8EG73",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112R2MJA8EG73"
+            }
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "old_value": "杭州市临安区青山路19号",
+            "proposed_value": "杭州市临安区青山路19号",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路19号"
+            }
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "old_value": "杭州市临安区青山路19号",
+            "proposed_value": "杭州市临安区科技大道61号",
+            "operation": "update",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道61号"
+            }
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "old_value": "刘泽",
+            "proposed_value": "刘泽",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：刘泽"
+            }
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "old_value": "33011219920423260X",
+            "proposed_value": "33011219920423260X",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219920423260X"
+            }
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "old_value": "周然",
+            "proposed_value": "周然",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：周然"
+            }
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "old_value": "13700000001",
+            "proposed_value": "13700000001",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000001"
+            }
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "old_value": "2018-06-12",
+            "proposed_value": "2018-06-12",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            }
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "old_value": "机械零部件加工、销售及技术服务",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            }
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "old_value": "500万元人民币",
+            "proposed_value": "500万元人民币",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            }
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "old_value": "通用设备制造业",
+            "proposed_value": "通用设备制造业",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            }
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "old_value": "1190",
+            "proposed_value": "1280",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            }
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "old_value": "2025年度",
+            "proposed_value": "2025年度",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            }
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "old_value": "CNY",
+            "proposed_value": "CNY",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            }
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "old_value": "万元",
+            "proposed_value": "万元",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            }
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "old_value": "中国工商银行苏州工业园区支行",
+            "proposed_value": "中国工商银行苏州工业园区支行",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行苏州工业园区支行"
+            }
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "old_value": "12020211099000001",
+            "proposed_value": "12020211099000001",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000001"
+            }
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "old_value": "2026-08-01",
+            "proposed_value": "2026-11-21",
+            "operation": "update",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            }
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "old_value": "v7",
+            "proposed_value": "v7",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            }
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "business_license",
+          "label": "营业执照",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "business_premises_proof",
+          "label": "经营场所证明",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "change_application",
+          "label": "变更申请书",
+          "meta": "2 页 · 2026-11-21",
+          "present": true,
+          "pages": 2
+        },
+        {
+          "id": "authorization_letter",
+          "label": "授权委托书",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "archive",
+          "label": "既有档案",
+          "meta": "版本 v7",
+          "present": true,
+          "pages": 1
+        }
+      ],
+      "materialSummary": "4/4",
+      "comparison": {
+        "single": {
+          "cost": 0.01712,
+          "runtime": 8.203,
+          "calls": 1,
+          "triggered": false
+        },
+        "dual": {
+          "cost": 0.056426,
+          "runtime": 25.306,
+          "calls": 2,
+          "triggered": true
+        },
+        "adaptive": {
+          "cost": 0.021912,
+          "runtime": 9.401,
+          "calls": 1,
+          "triggered": false
+        }
+      },
+      "callCount": 1,
+      "archiveVersion": "v7"
+    },
+    {
+      "caseId": "TEST-002",
+      "runId": "20261204-102901-TEST-002-adaptive",
+      "scenario": "missing_authorization",
+      "scenarioLabel": "缺少授权委托书",
+      "companyName": "苏州承远精密机械有限公司",
+      "description": "经营地址信息一致，但未提供授权委托书。",
+      "taskType": "经营地址变更",
+      "report": {
+        "case_id": "TEST-002",
+        "task_type": "经营地址变更",
+        "generated_at": "2026-12-04T10:29:01.553171+08:00",
+        "model": "deepseek-flash",
+        "mode": "adaptive",
+        "routing": {
+          "policy_version": "risk-router-v1",
+          "triggered": true,
+          "risk_level": "high",
+          "reasons": [
+            {
+              "code": "R005_MISSING_VALUE",
+              "field": "id_number",
+              "message": "字段缺少可提交值：未从材料中提取到该字段值。"
+            }
+          ],
+          "verification_agent_used": true,
+          "note": "高风险或歧义字段已升级核查智能体。"
+        },
+        "summary": {
+          "submitable": 16,
+          "needs_confirmation": 1,
+          "needs_evidence": 3,
+          "prohibited": 0,
+          "total": 20,
+          "overall_action": "建议补证后再提交。"
+        },
+        "items": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "proposed_value": "苏州承远精密机械有限公司",
+            "archive_value": "苏州承远精密机械有限公司",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：苏州承远精密机械有限公司"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "苏州承远精密机械有限公司",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "proposed_value": "91330112B0RAAQA1BX",
+            "archive_value": "91330112B0RAAQA1BX",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112B0RAAQA1BX"
+            },
+            "status": "submitable",
+            "reason": "执照与申请书一致，与档案一致",
+            "suggested_value": "91330112B0RAAQA1BX",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "proposed_value": "杭州市临安区青山路20号",
+            "archive_value": "杭州市临安区青山路20号",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路20号"
+            },
+            "status": "submitable",
+            "reason": "执照载明注册地址，与档案一致",
+            "suggested_value": "杭州市临安区青山路20号",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "proposed_value": "杭州市临安区科技大道62号",
+            "archive_value": "杭州市临安区青山路20号",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道62号"
+            },
+            "status": "submitable",
+            "reason": "申请书与场所证明一致，属本次变更范围",
+            "suggested_value": "杭州市临安区科技大道62号",
+            "action": "按变更后地址记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "proposed_value": "李泽",
+            "archive_value": "李泽",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：李泽"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "李泽",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "proposed_value": null,
+            "archive_value": "33011219770620015X",
+            "source": null,
+            "status": "needs_evidence",
+            "reason": "材料未载明证件号码，且缺授权书；缺少必需材料：authorization_letter，相关字段不能直接提交。；未从材料中提取到该字段值。",
+            "suggested_value": null,
+            "action": "补充授权书及证件",
+            "rule_ids": [
+              "R001_MISSING_DOCUMENT",
+              "R005_MISSING_VALUE"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "proposed_value": "张雯",
+            "archive_value": "张雯",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：张雯"
+            },
+            "status": "needs_evidence",
+            "reason": "缺必需授权书，联系人不能直接提交；缺少必需材料：authorization_letter，相关字段不能直接提交。",
+            "suggested_value": "张雯",
+            "action": "补充授权书",
+            "rule_ids": [
+              "R001_MISSING_DOCUMENT"
+            ],
+            "independent_source_verified": true
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "proposed_value": "13700000002",
+            "archive_value": "13700000002",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000002"
+            },
+            "status": "needs_evidence",
+            "reason": "缺必需授权书，联系电话不能直接提交；缺少必需材料：authorization_letter，相关字段不能直接提交。",
+            "suggested_value": "13700000002",
+            "action": "补充授权书",
+            "rule_ids": [
+              "R001_MISSING_DOCUMENT"
+            ],
+            "independent_source_verified": true
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "proposed_value": "2018-06-12",
+            "archive_value": "2018-06-12",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "2018-06-12",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "archive_value": "机械零部件加工、销售及技术服务",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "机械零部件加工、销售及技术服务",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "proposed_value": "500万元人民币",
+            "archive_value": "500万元人民币",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "500万元人民币",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "proposed_value": "通用设备制造业",
+            "archive_value": "通用设备制造业",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "suggested_value": "通用设备制造业",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "proposed_value": "1280",
+            "archive_value": "1190",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            },
+            "status": "needs_confirmation",
+            "reason": "1280与档案1190不同，本次未授权变更收入；该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "suggested_value": "1280",
+            "action": "请确认是否变更收入",
+            "rule_ids": [
+              "R007_ARCHIVE_CONFLICT"
+            ],
+            "independent_source_verified": true
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "proposed_value": "2025年度",
+            "archive_value": "2025年度",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            },
+            "status": "submitable",
+            "reason": "年度口径，与档案一致",
+            "suggested_value": "2025年度",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "proposed_value": "CNY",
+            "archive_value": "CNY",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            },
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "suggested_value": "CNY",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "proposed_value": "万元",
+            "archive_value": "万元",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            },
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "suggested_value": "万元",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "proposed_value": "中国工商银行杭州临安支行",
+            "archive_value": "中国工商银行杭州临安支行",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行杭州临安支行"
+            },
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "suggested_value": "中国工商银行杭州临安支行",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "proposed_value": "12020211099000002",
+            "archive_value": "12020211099000002",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000002"
+            },
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "suggested_value": "12020211099000002",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "proposed_value": "2026-11-21",
+            "archive_value": "2026-08-01",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            },
+            "status": "submitable",
+            "reason": "三份材料日期一致，晚于档案日期",
+            "suggested_value": "2026-11-21",
+            "action": "更新材料日期",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "proposed_value": "v7",
+            "archive_value": "v7",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            },
+            "status": "submitable",
+            "reason": "档案元数据版本，未发生变化",
+            "suggested_value": "v7",
+            "action": "沿用档案版本",
+            "rule_ids": [],
+            "independent_source_verified": false
+          }
+        ],
+        "rule_findings": [
+          {
+            "rule_id": "R001_MISSING_DOCUMENT",
+            "field": "id_number",
+            "document_id": "authorization_letter",
+            "severity": "warning",
+            "message": "缺少必需材料：authorization_letter，相关字段不能直接提交。"
+          },
+          {
+            "rule_id": "R001_MISSING_DOCUMENT",
+            "field": "contact_person",
+            "document_id": "authorization_letter",
+            "severity": "warning",
+            "message": "缺少必需材料：authorization_letter，相关字段不能直接提交。"
+          },
+          {
+            "rule_id": "R001_MISSING_DOCUMENT",
+            "field": "contact_phone",
+            "document_id": "authorization_letter",
+            "severity": "warning",
+            "message": "缺少必需材料：authorization_letter，相关字段不能直接提交。"
+          },
+          {
+            "rule_id": "R005_MISSING_VALUE",
+            "field": "id_number",
+            "document_id": null,
+            "severity": "warning",
+            "message": "未从材料中提取到该字段值。"
+          },
+          {
+            "rule_id": "R007_ARCHIVE_CONFLICT",
+            "field": "revenue",
+            "document_id": null,
+            "severity": "warning",
+            "message": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。"
+          }
+        ],
+        "runtime_seconds": 19.061,
+        "estimated_cost_cny": 0.050002
+      },
+      "changes": {
+        "case_id": "TEST-002",
+        "generated_at": "2026-12-04T10:29:01.553171+08:00",
+        "export_mode": "simulation_only",
+        "direct_write_allowed": false,
+        "note": "仅用于模拟核验，不连接或直接修改任何真实银行系统。",
+        "changes": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "old_value": "苏州承远精密机械有限公司",
+            "proposed_value": "苏州承远精密机械有限公司",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：苏州承远精密机械有限公司"
+            }
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "old_value": "91330112B0RAAQA1BX",
+            "proposed_value": "91330112B0RAAQA1BX",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "执照与申请书一致，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112B0RAAQA1BX"
+            }
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "old_value": "杭州市临安区青山路20号",
+            "proposed_value": "杭州市临安区青山路20号",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "执照载明注册地址，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路20号"
+            }
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "old_value": "杭州市临安区青山路20号",
+            "proposed_value": "杭州市临安区科技大道62号",
+            "operation": "update",
+            "status": "submitable",
+            "reason": "申请书与场所证明一致，属本次变更范围",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道62号"
+            }
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "old_value": "李泽",
+            "proposed_value": "李泽",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：李泽"
+            }
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "old_value": "33011219770620015X",
+            "proposed_value": null,
+            "operation": "supplement",
+            "status": "needs_evidence",
+            "reason": "材料未载明证件号码，且缺授权书；缺少必需材料：authorization_letter，相关字段不能直接提交。；未从材料中提取到该字段值。",
+            "source": null
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "old_value": "张雯",
+            "proposed_value": "张雯",
+            "operation": "supplement",
+            "status": "needs_evidence",
+            "reason": "缺必需授权书，联系人不能直接提交；缺少必需材料：authorization_letter，相关字段不能直接提交。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：张雯"
+            }
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "old_value": "13700000002",
+            "proposed_value": "13700000002",
+            "operation": "supplement",
+            "status": "needs_evidence",
+            "reason": "缺必需授权书，联系电话不能直接提交；缺少必需材料：authorization_letter，相关字段不能直接提交。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000002"
+            }
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "old_value": "2018-06-12",
+            "proposed_value": "2018-06-12",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            }
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "old_value": "机械零部件加工、销售及技术服务",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            }
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "old_value": "500万元人民币",
+            "proposed_value": "500万元人民币",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            }
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "old_value": "通用设备制造业",
+            "proposed_value": "通用设备制造业",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            }
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "old_value": "1190",
+            "proposed_value": "1280",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "1280与档案1190不同，本次未授权变更收入；该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            }
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "old_value": "2025年度",
+            "proposed_value": "2025年度",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "年度口径，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            }
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "old_value": "CNY",
+            "proposed_value": "CNY",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            }
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "old_value": "万元",
+            "proposed_value": "万元",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            }
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "old_value": "中国工商银行杭州临安支行",
+            "proposed_value": "中国工商银行杭州临安支行",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行杭州临安支行"
+            }
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "old_value": "12020211099000002",
+            "proposed_value": "12020211099000002",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000002"
+            }
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "old_value": "2026-08-01",
+            "proposed_value": "2026-11-21",
+            "operation": "update",
+            "status": "submitable",
+            "reason": "三份材料日期一致，晚于档案日期",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            }
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "old_value": "v7",
+            "proposed_value": "v7",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "档案元数据版本，未发生变化",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            }
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "business_license",
+          "label": "营业执照",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "business_premises_proof",
+          "label": "经营场所证明",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "change_application",
+          "label": "变更申请书",
+          "meta": "2 页 · 2026-11-21",
+          "present": true,
+          "pages": 2
+        },
+        {
+          "id": "authorization_letter",
+          "label": "授权委托书",
+          "meta": "材料缺失",
+          "present": false,
+          "pages": 0
+        },
+        {
+          "id": "archive",
+          "label": "既有档案",
+          "meta": "版本 v7",
+          "present": true,
+          "pages": 1
+        }
+      ],
+      "materialSummary": "3/4",
+      "comparison": {
+        "single": {
+          "cost": 0.019492,
+          "runtime": 9.821,
+          "calls": 1,
+          "triggered": false
+        },
+        "dual": {
+          "cost": 0.05817,
+          "runtime": 26.079,
+          "calls": 2,
+          "triggered": true
+        },
+        "adaptive": {
+          "cost": 0.050002,
+          "runtime": 19.061,
+          "calls": 2,
+          "triggered": true
+        }
+      },
+      "callCount": 2,
+      "archiveVersion": "v7"
+    },
+    {
+      "caseId": "TEST-003",
+      "runId": "20261204-102947-TEST-003-adaptive",
+      "scenario": "address_conflict",
+      "scenarioLabel": "经营地址材料冲突",
+      "companyName": "宁波恒越精密机械有限公司",
+      "description": "经营场所证明与变更申请书中的经营地址不一致。",
+      "taskType": "经营地址变更",
+      "report": {
+        "case_id": "TEST-003",
+        "task_type": "经营地址变更",
+        "generated_at": "2026-12-04T10:29:47.180477+08:00",
+        "model": "deepseek-flash",
+        "mode": "adaptive",
+        "routing": {
+          "policy_version": "risk-router-v1",
+          "triggered": true,
+          "risk_level": "high",
+          "reasons": [
+            {
+              "code": "R004_CONFLICTING_EVIDENCE",
+              "field": "business_address",
+              "message": "不同材料给出冲突取值：不同材料给出了不一致的取值，需要人工确认。"
+            },
+            {
+              "code": "LOW_CONFIDENCE_THRESHOLD",
+              "field": "business_address",
+              "message": "提取置信度 0.70 低于阈值 0.75"
+            }
+          ],
+          "verification_agent_used": true,
+          "note": "高风险或歧义字段已升级核查智能体。"
+        },
+        "summary": {
+          "submitable": 18,
+          "needs_confirmation": 2,
+          "needs_evidence": 0,
+          "prohibited": 0,
+          "total": 20,
+          "overall_action": "建议客户经理确认后提交。"
+        },
+        "items": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "proposed_value": "宁波恒越精密机械有限公司",
+            "archive_value": "宁波恒越精密机械有限公司",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：宁波恒越精密机械有限公司"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明企业名称，与档案一致",
+            "suggested_value": "宁波恒越精密机械有限公司",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "proposed_value": "9133011258MR1R80TU",
+            "archive_value": "9133011258MR1R80TU",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：9133011258MR1R80TU"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明代码，与档案一致",
+            "suggested_value": "9133011258MR1R80TU",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "proposed_value": "杭州市临安区青山路21号",
+            "archive_value": "杭州市临安区青山路21号",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路21号"
+            },
+            "status": "submitable",
+            "reason": "营业执照注册地址与档案一致，未涉及本业务变更",
+            "suggested_value": "杭州市临安区青山路21号",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "proposed_value": "杭州市临安区科技大道93号",
+            "archive_value": "杭州市临安区青山路21号",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道93号"
+            },
+            "status": "needs_confirmation",
+            "reason": "场所证明为63号，变更申请为93号，两材料冲突；不同材料给出了不一致的取值，需要人工确认。",
+            "suggested_value": "杭州市临安区科技大道93号",
+            "action": "请客户经理核实地址",
+            "rule_ids": [
+              "R004_CONFLICTING_EVIDENCE"
+            ],
+            "independent_source_verified": true
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "proposed_value": "陈雯",
+            "archive_value": "陈雯",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：陈雯"
+            },
+            "status": "submitable",
+            "reason": "营业执照与授权委托书一致载明法定代表人",
+            "suggested_value": "陈雯",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "proposed_value": "33011219780408604X",
+            "archive_value": "33011219780408604X",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219780408604X"
+            },
+            "status": "submitable",
+            "reason": "授权委托书载明证件号码，与档案一致",
+            "suggested_value": "33011219780408604X",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "proposed_value": "周雯",
+            "archive_value": "周雯",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：周雯"
+            },
+            "status": "submitable",
+            "reason": "变更申请与场所证明均载明联系人，与档案一致",
+            "suggested_value": "周雯",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "proposed_value": "13700000003",
+            "archive_value": "13700000003",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000003"
+            },
+            "status": "submitable",
+            "reason": "变更申请载明电话，与档案一致",
+            "suggested_value": "13700000003",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "proposed_value": "2018-06-12",
+            "archive_value": "2018-06-12",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明成立日期，与档案一致",
+            "suggested_value": "2018-06-12",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "archive_value": "机械零部件加工、销售及技术服务",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明经营范围，与档案一致",
+            "suggested_value": "机械零部件加工、销售及技术服务",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "proposed_value": "500万元人民币",
+            "archive_value": "500万元人民币",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明注册资本，与档案一致",
+            "suggested_value": "500万元人民币",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "proposed_value": "通用设备制造业",
+            "archive_value": "通用设备制造业",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            },
+            "status": "submitable",
+            "reason": "营业执照载明行业，与档案一致",
+            "suggested_value": "通用设备制造业",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "proposed_value": "1280",
+            "archive_value": "1190",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            },
+            "status": "needs_confirmation",
+            "reason": "申请书为1280，与档案1190不同且未授权变更；该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "suggested_value": "1280",
+            "action": "请客户经理确认收入",
+            "rule_ids": [
+              "R007_ARCHIVE_CONFLICT"
+            ],
+            "independent_source_verified": true
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "proposed_value": "2025年度",
+            "archive_value": "2025年度",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            },
+            "status": "submitable",
+            "reason": "申请书载明年度统计期间，与档案一致且非季度",
+            "suggested_value": "2025年度",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "proposed_value": "CNY",
+            "archive_value": "CNY",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            },
+            "status": "submitable",
+            "reason": "申请书载明币种，与档案一致",
+            "suggested_value": "CNY",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "proposed_value": "万元",
+            "archive_value": "万元",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            },
+            "status": "submitable",
+            "reason": "申请书载明金额单位，与档案一致",
+            "suggested_value": "万元",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "proposed_value": "中国工商银行苏州工业园区支行",
+            "archive_value": "中国工商银行苏州工业园区支行",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行苏州工业园区支行"
+            },
+            "status": "submitable",
+            "reason": "申请书载明开户行，与档案一致",
+            "suggested_value": "中国工商银行苏州工业园区支行",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "proposed_value": "12020211099000003",
+            "archive_value": "12020211099000003",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000003"
+            },
+            "status": "submitable",
+            "reason": "申请书载明账号，与档案一致",
+            "suggested_value": "12020211099000003",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "proposed_value": "2026-11-21",
+            "archive_value": "2026-08-01",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            },
+            "status": "submitable",
+            "reason": "各材料日期一致且不早于档案日期，可更新",
+            "suggested_value": "2026-11-21",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": true
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "proposed_value": "v7",
+            "archive_value": "v7",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            },
+            "status": "submitable",
+            "reason": "档案版本与既有档案元数据一致",
+            "suggested_value": "v7",
+            "action": "按拟提交值记录",
+            "rule_ids": [],
+            "independent_source_verified": false
+          }
+        ],
+        "rule_findings": [
+          {
+            "rule_id": "R004_CONFLICTING_EVIDENCE",
+            "field": "business_address",
+            "document_id": null,
+            "severity": "warning",
+            "message": "不同材料给出了不一致的取值，需要人工确认。"
+          },
+          {
+            "rule_id": "R007_ARCHIVE_CONFLICT",
+            "field": "revenue",
+            "document_id": null,
+            "severity": "warning",
+            "message": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。"
+          }
+        ],
+        "runtime_seconds": 16.974,
+        "estimated_cost_cny": 0.04594
+      },
+      "changes": {
+        "case_id": "TEST-003",
+        "generated_at": "2026-12-04T10:29:47.180477+08:00",
+        "export_mode": "simulation_only",
+        "direct_write_allowed": false,
+        "note": "仅用于模拟核验，不连接或直接修改任何真实银行系统。",
+        "changes": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "old_value": "宁波恒越精密机械有限公司",
+            "proposed_value": "宁波恒越精密机械有限公司",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明企业名称，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：宁波恒越精密机械有限公司"
+            }
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "old_value": "9133011258MR1R80TU",
+            "proposed_value": "9133011258MR1R80TU",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明代码，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：9133011258MR1R80TU"
+            }
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "old_value": "杭州市临安区青山路21号",
+            "proposed_value": "杭州市临安区青山路21号",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照注册地址与档案一致，未涉及本业务变更",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路21号"
+            }
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "old_value": "杭州市临安区青山路21号",
+            "proposed_value": "杭州市临安区科技大道93号",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "场所证明为63号，变更申请为93号，两材料冲突；不同材料给出了不一致的取值，需要人工确认。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道93号"
+            }
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "old_value": "陈雯",
+            "proposed_value": "陈雯",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照与授权委托书一致载明法定代表人",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：陈雯"
+            }
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "old_value": "33011219780408604X",
+            "proposed_value": "33011219780408604X",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "授权委托书载明证件号码，与档案一致",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219780408604X"
+            }
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "old_value": "周雯",
+            "proposed_value": "周雯",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "变更申请与场所证明均载明联系人，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：周雯"
+            }
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "old_value": "13700000003",
+            "proposed_value": "13700000003",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "变更申请载明电话，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000003"
+            }
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "old_value": "2018-06-12",
+            "proposed_value": "2018-06-12",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明成立日期，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            }
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "old_value": "机械零部件加工、销售及技术服务",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明经营范围，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            }
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "old_value": "500万元人民币",
+            "proposed_value": "500万元人民币",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明注册资本，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            }
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "old_value": "通用设备制造业",
+            "proposed_value": "通用设备制造业",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "营业执照载明行业，与档案一致",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            }
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "old_value": "1190",
+            "proposed_value": "1280",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "申请书为1280，与档案1190不同且未授权变更；该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            }
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "old_value": "2025年度",
+            "proposed_value": "2025年度",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明年度统计期间，与档案一致且非季度",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            }
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "old_value": "CNY",
+            "proposed_value": "CNY",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明币种，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            }
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "old_value": "万元",
+            "proposed_value": "万元",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明金额单位，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            }
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "old_value": "中国工商银行苏州工业园区支行",
+            "proposed_value": "中国工商银行苏州工业园区支行",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明开户行，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行苏州工业园区支行"
+            }
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "old_value": "12020211099000003",
+            "proposed_value": "12020211099000003",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "申请书载明账号，与档案一致",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000003"
+            }
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "old_value": "2026-08-01",
+            "proposed_value": "2026-11-21",
+            "operation": "update",
+            "status": "submitable",
+            "reason": "各材料日期一致且不早于档案日期，可更新",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "材料日期：2026-11-21"
+            }
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "old_value": "v7",
+            "proposed_value": "v7",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "档案版本与既有档案元数据一致",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            }
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "business_license",
+          "label": "营业执照",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "business_premises_proof",
+          "label": "经营场所证明",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "change_application",
+          "label": "变更申请书",
+          "meta": "2 页 · 2026-11-21",
+          "present": true,
+          "pages": 2
+        },
+        {
+          "id": "authorization_letter",
+          "label": "授权委托书",
+          "meta": "1 页 · 2026-11-21",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "archive",
+          "label": "既有档案",
+          "meta": "版本 v7",
+          "present": true,
+          "pages": 1
+        }
+      ],
+      "materialSummary": "4/4",
+      "comparison": {
+        "single": {
+          "cost": 0.021038,
+          "runtime": 9.238,
+          "calls": 1,
+          "triggered": false
+        },
+        "dual": {
+          "cost": 0.047584,
+          "runtime": 19.315,
+          "calls": 2,
+          "triggered": true
+        },
+        "adaptive": {
+          "cost": 0.04594,
+          "runtime": 16.974,
+          "calls": 2,
+          "triggered": true
+        }
+      },
+      "callCount": 2,
+      "archiveVersion": "v7"
+    },
+    {
+      "caseId": "TEST-004",
+      "runId": "20261204-103038-TEST-004-adaptive",
+      "scenario": "expired_premises",
+      "scenarioLabel": "经营场所证明过期",
+      "companyName": "无锡嘉拓精密机械有限公司",
+      "description": "经营场所证明已过有效期，需要更换材料后重新核验。",
+      "taskType": "经营地址变更",
+      "report": {
+        "case_id": "TEST-004",
+        "task_type": "经营地址变更",
+        "generated_at": "2026-12-04T10:30:38.583544+08:00",
+        "model": "deepseek-flash",
+        "mode": "adaptive",
+        "routing": {
+          "policy_version": "risk-router-v1",
+          "triggered": false,
+          "risk_level": "low",
+          "reasons": [],
+          "verification_agent_used": false,
+          "note": "未发现需要第二次独立判断的歧义，使用单模型提取与确定性规则。"
+        },
+        "summary": {
+          "submitable": 15,
+          "needs_confirmation": 2,
+          "needs_evidence": 0,
+          "prohibited": 3,
+          "total": 20,
+          "overall_action": "禁止提交：先修正校验失败或过期材料。"
+        },
+        "items": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "proposed_value": "无锡嘉拓精密机械有限公司",
+            "archive_value": "无锡嘉拓精密机械有限公司",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：无锡嘉拓精密机械有限公司"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "无锡嘉拓精密机械有限公司",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "proposed_value": "91330112X7KXDKB42L",
+            "archive_value": "91330112X7KXDKB42L",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112X7KXDKB42L"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "91330112X7KXDKB42L",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "proposed_value": "杭州市临安区青山路22号",
+            "archive_value": "杭州市临安区青山路22号",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路22号"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "杭州市临安区青山路22号",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "proposed_value": "杭州市临安区科技大道64号",
+            "archive_value": "杭州市临安区青山路22号",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道64号"
+            },
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "suggested_value": "杭州市临安区科技大道64号",
+            "action": "禁止写入，修正材料后重跑",
+            "rule_ids": [
+              "R003_EXPIRED_MATERIAL"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "proposed_value": "徐晨",
+            "archive_value": "徐晨",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：徐晨"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "徐晨",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "proposed_value": "33011219920321030X",
+            "archive_value": "33011219920321030X",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219920321030X"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "33011219920321030X",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "proposed_value": "李晨",
+            "archive_value": "李晨",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：李晨"
+            },
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "suggested_value": "李晨",
+            "action": "禁止写入，修正材料后重跑",
+            "rule_ids": [
+              "R003_EXPIRED_MATERIAL"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "proposed_value": "13700000004",
+            "archive_value": "13700000004",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000004"
+            },
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "suggested_value": "13700000004",
+            "action": "禁止写入，修正材料后重跑",
+            "rule_ids": [
+              "R003_EXPIRED_MATERIAL"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "proposed_value": "2018-06-12",
+            "archive_value": "2018-06-12",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "2018-06-12",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "archive_value": "机械零部件加工、销售及技术服务",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "机械零部件加工、销售及技术服务",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "proposed_value": "500万元人民币",
+            "archive_value": "500万元人民币",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "500万元人民币",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "proposed_value": "通用设备制造业",
+            "archive_value": "通用设备制造业",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "通用设备制造业",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "proposed_value": "1280",
+            "archive_value": "1190",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            },
+            "status": "needs_confirmation",
+            "reason": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "suggested_value": "1280",
+            "action": "请客户经理核对材料差异",
+            "rule_ids": [
+              "R007_ARCHIVE_CONFLICT"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "proposed_value": "2025年度",
+            "archive_value": "2025年度",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "2025年度",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "proposed_value": "CNY",
+            "archive_value": "CNY",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "CNY",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "proposed_value": "万元",
+            "archive_value": "万元",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "万元",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "proposed_value": "中国工商银行杭州临安支行",
+            "archive_value": "中国工商银行杭州临安支行",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行杭州临安支行"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "中国工商银行杭州临安支行",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "proposed_value": "12020211099000004",
+            "archive_value": "12020211099000004",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000004"
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "12020211099000004",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "proposed_value": "2024-03-15",
+            "archive_value": "2026-08-01",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "材料日期：2024-03-15"
+            },
+            "status": "needs_confirmation",
+            "reason": "新材料日期早于既有档案日期，需要核实材料是否使用错误或过期。",
+            "suggested_value": "2024-03-15",
+            "action": "补充材料或来源后重新核验",
+            "rule_ids": [
+              "R010_STALE_MATERIAL_DATE"
+            ],
+            "independent_source_verified": false
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "proposed_value": "v7",
+            "archive_value": "v7",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            },
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "suggested_value": "v7",
+            "action": "确认后进入模拟变更集",
+            "rule_ids": [],
+            "independent_source_verified": false
+          }
+        ],
+        "rule_findings": [
+          {
+            "rule_id": "R003_EXPIRED_MATERIAL",
+            "field": "business_address",
+            "document_id": "business_premises_proof",
+            "severity": "critical",
+            "message": "经营场所证明已于 2025-03-14 过期。"
+          },
+          {
+            "rule_id": "R003_EXPIRED_MATERIAL",
+            "field": "contact_person",
+            "document_id": "business_premises_proof",
+            "severity": "critical",
+            "message": "经营场所证明已于 2025-03-14 过期。"
+          },
+          {
+            "rule_id": "R003_EXPIRED_MATERIAL",
+            "field": "contact_phone",
+            "document_id": "business_premises_proof",
+            "severity": "critical",
+            "message": "经营场所证明已于 2025-03-14 过期。"
+          },
+          {
+            "rule_id": "R007_ARCHIVE_CONFLICT",
+            "field": "revenue",
+            "document_id": null,
+            "severity": "warning",
+            "message": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。"
+          },
+          {
+            "rule_id": "R010_STALE_MATERIAL_DATE",
+            "field": "material_date",
+            "document_id": null,
+            "severity": "warning",
+            "message": "新材料日期早于既有档案日期，需要核实材料是否使用错误或过期。"
+          }
+        ],
+        "runtime_seconds": 8.792,
+        "estimated_cost_cny": 0.01881
+      },
+      "changes": {
+        "case_id": "TEST-004",
+        "generated_at": "2026-12-04T10:30:38.583544+08:00",
+        "export_mode": "simulation_only",
+        "direct_write_allowed": false,
+        "note": "仅用于模拟核验，不连接或直接修改任何真实银行系统。",
+        "changes": [
+          {
+            "field": "company_name",
+            "label": "企业名称",
+            "old_value": "无锡嘉拓精密机械有限公司",
+            "proposed_value": "无锡嘉拓精密机械有限公司",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "企业名称：无锡嘉拓精密机械有限公司"
+            }
+          },
+          {
+            "field": "unified_social_credit_code",
+            "label": "统一社会信用代码",
+            "old_value": "91330112X7KXDKB42L",
+            "proposed_value": "91330112X7KXDKB42L",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "统一社会信用代码：91330112X7KXDKB42L"
+            }
+          },
+          {
+            "field": "registered_address",
+            "label": "注册地址",
+            "old_value": "杭州市临安区青山路22号",
+            "proposed_value": "杭州市临安区青山路22号",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册地址：杭州市临安区青山路22号"
+            }
+          },
+          {
+            "field": "business_address",
+            "label": "经营地址",
+            "old_value": "杭州市临安区青山路22号",
+            "proposed_value": "杭州市临安区科技大道64号",
+            "operation": "blocked",
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "经营地址：杭州市临安区科技大道64号"
+            }
+          },
+          {
+            "field": "legal_representative",
+            "label": "法定代表人",
+            "old_value": "徐晨",
+            "proposed_value": "徐晨",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "法定代表人：徐晨"
+            }
+          },
+          {
+            "field": "id_number",
+            "label": "证件号码",
+            "old_value": "33011219920321030X",
+            "proposed_value": "33011219920321030X",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "authorization_letter",
+              "page": 1,
+              "quote": "证件号码：33011219920321030X"
+            }
+          },
+          {
+            "field": "contact_person",
+            "label": "联系人",
+            "old_value": "李晨",
+            "proposed_value": "李晨",
+            "operation": "blocked",
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系人：李晨"
+            }
+          },
+          {
+            "field": "contact_phone",
+            "label": "联系电话",
+            "old_value": "13700000004",
+            "proposed_value": "13700000004",
+            "operation": "blocked",
+            "status": "prohibited",
+            "reason": "经营场所证明已于 2025-03-14 过期。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "联系电话：13700000004"
+            }
+          },
+          {
+            "field": "establishment_date",
+            "label": "成立日期",
+            "old_value": "2018-06-12",
+            "proposed_value": "2018-06-12",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "成立日期：2018-06-12"
+            }
+          },
+          {
+            "field": "business_scope",
+            "label": "经营范围",
+            "old_value": "机械零部件加工、销售及技术服务",
+            "proposed_value": "机械零部件加工、销售及技术服务",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "经营范围：机械零部件加工、销售及技术服务"
+            }
+          },
+          {
+            "field": "registered_capital",
+            "label": "注册资本",
+            "old_value": "500万元人民币",
+            "proposed_value": "500万元人民币",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "注册资本：500万元人民币"
+            }
+          },
+          {
+            "field": "industry",
+            "label": "所属行业",
+            "old_value": "通用设备制造业",
+            "proposed_value": "通用设备制造业",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "所属行业：通用设备制造业"
+            }
+          },
+          {
+            "field": "revenue",
+            "label": "营业收入",
+            "old_value": "1190",
+            "proposed_value": "1280",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "该字段与既有档案不同，但本次业务任务未明确授权修改该字段。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "营业收入：1280"
+            }
+          },
+          {
+            "field": "statistical_period",
+            "label": "统计期间",
+            "old_value": "2025年度",
+            "proposed_value": "2025年度",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "统计期间：2025年度"
+            }
+          },
+          {
+            "field": "currency",
+            "label": "币种",
+            "old_value": "CNY",
+            "proposed_value": "CNY",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "币种：CNY"
+            }
+          },
+          {
+            "field": "amount_unit",
+            "label": "金额单位",
+            "old_value": "万元",
+            "proposed_value": "万元",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 2,
+              "quote": "金额单位：万元"
+            }
+          },
+          {
+            "field": "bank_name",
+            "label": "开户行",
+            "old_value": "中国工商银行杭州临安支行",
+            "proposed_value": "中国工商银行杭州临安支行",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "开户行：中国工商银行杭州临安支行"
+            }
+          },
+          {
+            "field": "bank_account",
+            "label": "账号",
+            "old_value": "12020211099000004",
+            "proposed_value": "12020211099000004",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "change_application",
+              "page": 1,
+              "quote": "账号：12020211099000004"
+            }
+          },
+          {
+            "field": "material_date",
+            "label": "材料日期",
+            "old_value": "2026-08-01",
+            "proposed_value": "2024-03-15",
+            "operation": "review",
+            "status": "needs_confirmation",
+            "reason": "新材料日期早于既有档案日期，需要核实材料是否使用错误或过期。",
+            "source": {
+              "document_id": "business_license",
+              "page": 1,
+              "quote": "材料日期：2024-03-15"
+            }
+          },
+          {
+            "field": "archive_version",
+            "label": "档案版本",
+            "old_value": "v7",
+            "proposed_value": "v7",
+            "operation": "no_change",
+            "status": "submitable",
+            "reason": "材料与档案一致，来源定位完整。",
+            "source": {
+              "document_id": "archive",
+              "page": 1,
+              "quote": "\"archive_version\": \"v7\""
+            }
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "business_license",
+          "label": "营业执照",
+          "meta": "1 页 · 2024-03-15",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "business_premises_proof",
+          "label": "经营场所证明",
+          "meta": "1 页 · 2024-03-15",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "change_application",
+          "label": "变更申请书",
+          "meta": "2 页 · 2024-03-15",
+          "present": true,
+          "pages": 2
+        },
+        {
+          "id": "authorization_letter",
+          "label": "授权委托书",
+          "meta": "1 页 · 2024-03-15",
+          "present": true,
+          "pages": 1
+        },
+        {
+          "id": "archive",
+          "label": "既有档案",
+          "meta": "版本 v7",
+          "present": true,
+          "pages": 1
+        }
+      ],
+      "materialSummary": "4/4",
+      "comparison": {
+        "single": {
+          "cost": 0.02137,
+          "runtime": 10.206,
+          "calls": 1,
+          "triggered": false
+        },
+        "dual": {
+          "cost": 0.06858,
+          "runtime": 32.317,
+          "calls": 2,
+          "triggered": true
+        },
+        "adaptive": {
+          "cost": 0.01881,
+          "runtime": 8.792,
+          "calls": 1,
+          "triggered": false
+        }
+      },
+      "callCount": 1,
+      "archiveVersion": "v7"
+    }
+  ]
+}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("report-data").textContent);
+    const STATUS = {
+      submitable: { label: "可提交", icon: "✓" },
+      needs_confirmation: { label: "需确认", icon: "!" },
+      needs_evidence: { label: "需补证", icon: "+" },
+      prohibited: { label: "禁止写入", icon: "×" }
+    };
+    const DOCUMENT_NAMES = {
+      business_license: "营业执照",
+      business_premises_proof: "经营场所证明",
+      change_application: "变更申请书",
+      authorization_letter: "授权委托书",
+      archive: "既有档案"
+    };
+    const state = {
+      caseIndex: 0,
+      filter: "all",
+      query: "",
+      expanded: new Set(),
+      selected: new Set()
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const esc = (value) => String(value ?? "—")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+    const currentCase = () => DATA.cases[state.caseIndex];
+    const statusLabel = (status) => STATUS[status]?.label || status;
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value ?? "";
+    }
+
+    function populateCaseSelect() {
+      $("#caseSelect").innerHTML = DATA.cases.map((item, index) =>
+        `<option value="${index}">${esc(item.caseId)} · ${esc(item.scenarioLabel)}</option>`
+      ).join("");
+    }
+
+    function render(animate = true) {
+      const item = currentCase();
+      const report = item.report;
+      const summary = report.summary;
+      state.expanded = new Set();
+      state.selected = new Set();
+      state.query = "";
+      $("#searchInput").value = "";
+      $("#caseSelect").value = String(state.caseIndex);
+      setText("caseId", item.caseId);
+      setText("scenario", item.scenarioLabel);
+      setText("companyName", item.companyName);
+      setText("taskDescription", `业务任务：${item.taskType} · ${item.description}`);
+      setText("materialSummary", `${item.materialSummary} 已收到`);
+      setText("countSubmitable", summary.submitable);
+      setText("countConfirmation", summary.needs_confirmation);
+      setText("countEvidence", summary.needs_evidence);
+      setText("countProhibited", summary.prohibited);
+      setText("filterAll", summary.total);
+      setText("filterSubmitable", summary.submitable);
+      setText("filterConfirmation", summary.needs_confirmation);
+      setText("filterEvidence", summary.needs_evidence);
+      setText("filterProhibited", summary.prohibited);
+
+      const pill = $("#overallPill");
+      const dominant = summary.prohibited ? "prohibited" :
+        summary.needs_evidence ? "needs_evidence" :
+        summary.needs_confirmation ? "needs_confirmation" : "submitable";
+      pill.className = `status-pill ${dominant}`;
+      pill.style.color = `var(--${statusColor(dominant)})`;
+      pill.querySelector("span:last-child").textContent = summary.overall_action;
+
+      const routing = report.routing || {};
+      setText("routeAgent", routing.verification_agent_used ? "已触发核查智能体" : "仅使用单模型");
+      setText("routeReason", (routing.reasons || []).map(reason => reason.message).join("；") || routing.note || "本地规则已完成核查。");
+      const routeLevel = $("#routeLevel");
+      routeLevel.textContent = routing.triggered ? `风险 ${routing.risk_level}` : "低风险";
+      routeLevel.style.color = routing.triggered ? "var(--amber)" : "var(--green)";
+      routeLevel.style.background = routing.triggered ? "var(--amber-soft)" : "var(--green-soft)";
+
+      renderMaterials(item);
+      renderComparisons(item);
+      renderRows(item);
+      document.querySelectorAll(".summary-card").forEach(card =>
+        card.classList.toggle("active", state.filter === card.dataset.status)
+      );
+      document.querySelectorAll(".filter-chip").forEach(chip =>
+        chip.classList.toggle("active", chip.dataset.filter === state.filter)
+      );
+      if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.querySelectorAll(".field-row").forEach((row, index) => {
+          row.style.animationDelay = `${Math.min(index, 12) * 18}ms`;
+        });
+      }
+    }
+
+    function statusColor(status) {
+      return {
+        submitable: "green",
+        needs_confirmation: "amber",
+        needs_evidence: "blue",
+        prohibited: "red"
+      }[status];
+    }
+
+    function renderMaterials(item) {
+      $("#materialList").innerHTML = item.materials.map(material => `
+        <button class="material ${material.present ? "" : "missing"}" data-document="${esc(material.id)}">
+          <span class="file-icon"></span>
+          <span>
+            <span class="material-title">${esc(material.label)}</span>
+            <span class="material-meta">${esc(material.meta)}</span>
+          </span>
+          <span class="material-arrow">›</span>
+        </button>
+      `).join("");
+      document.querySelectorAll(".material").forEach(button =>
+        button.addEventListener("click", () => openMaterial(button.dataset.document))
+      );
+    }
+
+    function renderComparisons(item) {
+      const labels = { single: "单模型", dual: "固定双智能体", adaptive: "风险自适应" };
+      const values = ["single", "dual", "adaptive"].map(mode => ({
+        mode, label: labels[mode], data: item.comparison[mode]
+      }));
+      const maxCost = Math.max(...values.map(value => value.data.cost));
+      $("#compareGrid").innerHTML = values.map(value => `
+        <div class="compare-card ${value.mode === "adaptive" ? "active" : ""}">
+          <div class="compare-label">${value.label}</div>
+          <div class="compare-value">¥${value.data.cost.toFixed(4)}</div>
+          <div class="compare-label">${value.data.runtime.toFixed(1)}s · ${value.data.calls} 次调用</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, value.data.cost / maxCost * 100)}%"></div></div>
+        </div>
+      `).join("");
+    }
+
+    function statusBadge(status) {
+      return `<span class="status-badge ${status}">${STATUS[status]?.icon || "·"} ${statusLabel(status)}</span>`;
+    }
+
+    function sourceButton(item) {
+      if (!item.source) return '<span class="muted">未定位</span>';
+      return `<button class="source-button" data-source-field="${esc(item.field)}">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${esc(item.source.page ?? "—")} 页</button>`;
+    }
+
+    function renderRows(item) {
+      const rows = item.report.items.filter(item => {
+        const statusMatch = state.filter === "all" || item.status === state.filter;
+        const text = `${item.label} ${item.proposed_value ?? ""} ${item.reason}`.toLowerCase();
+        return statusMatch && text.includes(state.query);
+      });
+      $("#fieldRows").innerHTML = rows.map((field, index) => {
+        const detailId = `detail-${index}`;
+        const isExpanded = state.expanded.has(field.field);
+        const confirmable = isConfirmable(item, field.field);
+        const checked = state.selected.has(field.field);
+        return `
+          <tr class="field-row" data-field="${esc(field.field)}" tabindex="0" aria-expanded="${isExpanded}">
+            <td><div class="field-name-line">${
+              confirmable
+                ? `<input class="confirm-check" type="checkbox" data-confirm-field="${esc(field.field)}" ${checked ? "checked" : ""} aria-label="确认写回 ${esc(field.label)}">`
+                : '<span class="confirm-placeholder"></span>'
+            }<span class="field-name">${esc(field.label)}</span></div></td>
+            <td><div class="field-value">${esc(field.suggested_value)}</div></td>
+            <td>${sourceButton(field)}</td>
+            <td>${statusBadge(field.status)}</td>
+            <td><div class="reason-cell">${esc(field.reason)}</div></td>
+          </tr>
+          <tr class="detail-row" id="${detailId}" ${isExpanded ? "" : "hidden"}>
+            <td colspan="5">
+              <div class="detail-box">
+                <div><strong>建议动作</strong>${esc(field.action || "—")}</div>
+                <div><strong>既有档案</strong>${esc(field.archive_value)}</div>
+                <div><strong>触发规则</strong>${esc((field.rule_ids || []).join(" · ") || "无确定性规则告警")}</div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      $("#emptyState").classList.toggle("visible", rows.length === 0);
+      setText("visibleCount", `显示 ${rows.length} / ${item.report.items.length} 个字段`);
+      document.querySelectorAll(".field-row").forEach(row => {
+        const open = () => toggleRow(row.dataset.field);
+        row.addEventListener("click", event => {
+          if (event.target.closest(".source-button, .confirm-check")) return;
+          open();
+        });
+        row.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
+        });
+      });
+      document.querySelectorAll(".source-button").forEach(button =>
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          openSource(currentCase().report.items.find(item => item.field === button.dataset.sourceField));
+        })
+      );
+      document.querySelectorAll(".confirm-check").forEach(checkbox =>
+        checkbox.addEventListener("change", event => {
+          const field = event.target.dataset.confirmField;
+          if (event.target.checked) state.selected.add(field);
+          else state.selected.delete(field);
+          updateSelectionCount();
+        })
+      );
+      updateSelectionCount();
+    }
+
+    function applyFilter(filter) {
+      state.filter = filter;
+      renderRows(currentCase());
+      document.querySelectorAll(".summary-card").forEach(card =>
+        card.classList.toggle("active", filter === card.dataset.status)
+      );
+      document.querySelectorAll(".filter-chip").forEach(chip =>
+        chip.classList.toggle("active", filter === chip.dataset.filter)
+      );
+    }
+
+    function toggleRow(field) {
+      if (state.expanded.has(field)) state.expanded.delete(field);
+      else state.expanded.add(field);
+      renderRows(currentCase());
+    }
+
+    function openSource(item) {
+      if (!item?.source) {
+        openDrawer("来源未定位", `<p>该字段没有可用的文件、页码或原文片段。</p>`);
+        return;
+      }
+      openDrawer("原文证据", `
+        <div class="evidence-label">原文定位</div>
+        <h2 class="evidence-title">${esc(item.label)}</h2>
+        <div class="evidence-meta">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${esc(item.source.page ?? "—")} 页</div>
+        <blockquote class="quote">“${esc(item.source.quote || "材料原文片段未提供")}”</blockquote>
+        <dl>
+          <div class="drawer-field"><dt>拟提交值</dt><dd>${esc(item.suggested_value)}</dd></div>
+          <div class="drawer-field"><dt>既有档案</dt><dd>${esc(item.archive_value)}</dd></div>
+          <div class="drawer-field"><dt>核验结果</dt><dd>${statusBadge(item.status)}</dd></div>
+          <div class="drawer-field"><dt>处理建议</dt><dd>${esc(item.action || "—")}</dd></div>
+        </dl>
+      `);
+    }
+
+    function openMaterial(documentId) {
+      const item = currentCase();
+      const material = item.materials.find(material => material.id === documentId);
+      const fields = item.report.items.filter(field => field.source?.document_id === documentId);
+      if (material && !material.present) {
+        openDrawer("材料缺失", `
+          <div class="evidence-label">材料缺失</div>
+          <h2 class="evidence-title">${esc(material.label)}</h2>
+          <p class="quote">该材料未随案例提供。相关字段无法完成来源核验，需要补充材料后重新运行。</p>
+        `);
+        return;
+      }
+      const quotes = fields.map(field => `
+        <div class="drawer-field">
+          <dt>${esc(field.label)}</dt>
+          <dd>“${esc(field.source.quote || "—")}”<br><span class="muted">p.${esc(field.source.page ?? "—")}</span></dd>
+        </div>
+      `).join("");
+      openDrawer(material?.label || documentId, `
+        <div class="evidence-label">材料内容</div>
+        <h2 class="evidence-title">${esc(material?.label || documentId)}</h2>
+        <div class="evidence-meta">${esc(material?.meta || "")}</div>
+        <blockquote class="quote">这份材料为 ${fields.length} 个当前字段提供了可追溯证据。</blockquote>
+        <dl>${quotes || '<p class="muted">没有字段直接引用这份材料。</p>'}</dl>
+      `);
+    }
+
+    function openDrawer(title, content) {
+      setText("drawerTitle", title);
+      $("#drawerBody").innerHTML = content;
+      $("#drawer").classList.add("open");
+      $("#drawerBackdrop").classList.add("open");
+      $("#drawer").setAttribute("aria-hidden", "false");
+      $("#drawerClose").focus();
+    }
+
+    function closeDrawer() {
+      $("#drawer").classList.remove("open");
+      $("#drawerBackdrop").classList.remove("open");
+      $("#drawer").setAttribute("aria-hidden", "true");
+    }
+
+    function downloadChanges() {
+      const item = currentCase();
+      const blob = new Blob([JSON.stringify(item.changes, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${item.caseId}-changes.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${item.caseId}-changes.json`);
+    }
+
+    function isConfirmable(item, field) {
+      const change = item.changes.changes.find(entry => entry.field === field);
+      const reportItem = item.report.items.find(entry => entry.field === field);
+      return change?.operation === "update" && reportItem?.status === "submitable";
+    }
+
+    function updateSelectionCount() {
+      setText("selectionCount", `已选 ${state.selected.size} 项可写回`);
+      $("#prepareButton").disabled = state.selected.size === 0;
+    }
+
+    function downloadConfirmation() {
+      const item = currentCase();
+      if (!state.selected.size) {
+        showToast("请先选择可写回字段");
+        return;
+      }
+      const selected = item.report.items
+        .filter(field => state.selected.has(field.field))
+        .map(field => ({
+          field: field.field,
+          value: field.suggested_value,
+          source: field.source
+        }));
+      const confirmation = {
+        schema_version: "1.0",
+        case_id: item.caseId,
+        run_id: item.runId,
+        archive_version: item.archiveVersion,
+        confirmed_by: "Relationship Manager",
+        confirmed_at: new Date().toISOString(),
+        fields: selected
+      };
+      const blob = new Blob(
+        [JSON.stringify(confirmation, null, 2)],
+        { type: "application/json;charset=utf-8" }
+      );
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${item.caseId}-confirmation.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast(`已生成 ${item.caseId}-confirmation.json`);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("visible"), 1800);
+    }
+
+    function replay() {
+      const layer = $("#replayLayer");
+      const steps = ["载入材料与既有档案…", "执行字段提取与规则核查…", "生成核验报告与变更集…"];
+      let index = 0;
+      setText("replayText", steps[index]);
+      layer.classList.add("visible");
+      const timer = setInterval(() => {
+        index += 1;
+        if (index < steps.length) setText("replayText", steps[index]);
+      }, 220);
+      setTimeout(() => {
+        clearInterval(timer);
+        render(true);
+        layer.classList.remove("visible");
+      }, 720);
+    }
+
+    populateCaseSelect();
+    render(false);
+
+    $("#caseSelect").addEventListener("change", event => {
+      state.caseIndex = Number(event.target.value);
+      state.filter = "all";
+      render(true);
+    });
+    $("#replayButton").addEventListener("click", replay);
+    $("#exportButton").addEventListener("click", downloadChanges);
+    $("#prepareButton").addEventListener("click", downloadConfirmation);
+    $("#searchInput").addEventListener("input", event => {
+      state.query = event.target.value.trim().toLowerCase();
+      renderRows(currentCase());
+    });
+    document.querySelectorAll(".filter-chip").forEach(button =>
+      button.addEventListener("click", () => applyFilter(button.dataset.filter))
+    );
+    document.querySelectorAll(".summary-card").forEach(button =>
+      button.addEventListener("click", () => applyFilter(button.dataset.status))
+    );
+    $("#drawerClose").addEventListener("click", closeDrawer);
+    $("#drawerBackdrop").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDrawer();
+    });
+  </script>
+</body>
+</html>

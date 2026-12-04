@@ -1,0 +1,42 @@
+{
+  "case_id": "C-001",
+  "task_type": "经营地址变更",
+  "description": "合成案例：clean",
+  "as_of_date": "2026-12-03",
+  "scenario": "clean",
+  "materials": [
+    {
+      "document_id": "business_license",
+      "document_type": "business_license",
+      "title": "营业执照",
+      "path": "materials/business_license.txt",
+      "document_date": "2026-11-21",
+      "valid_until": null
+    },
+    {
+      "document_id": "business_premises_proof",
+      "document_type": "business_premises_proof",
+      "title": "经营场所证明",
+      "path": "materials/business_premises_proof.txt",
+      "document_date": "2026-11-21",
+      "valid_until": "2028-05-26"
+    },
+    {
+      "document_id": "change_application",
+      "document_type": "change_application",
+      "title": "变更申请书",
+      "path": "materials/change_application.txt",
+      "document_date": "2026-11-21",
+      "valid_until": null
+    },
+    {
+      "document_id": "authorization_letter",
+      "document_type": "authorization_letter",
+      "title": "授权委托书",
+      "path": "materials/authorization_letter.txt",
+      "document_date": "2026-11-21",
+      "valid_until": null
+    }
+  ],
+  "archive_path": "archive.json"
+}

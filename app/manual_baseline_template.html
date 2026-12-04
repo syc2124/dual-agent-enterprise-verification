@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人工核验基线</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Em%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --navy: #142f56;
+      --ink: #182434;
+      --muted: #667486;
+      --canvas: #eef3f8;
+      --line: #dce4ec;
+      --blue: #347aa9;
+      --green: #287659;
+      --amber: #9a5a10;
+      --red: #ae3d38;
+      --shadow: 0 18px 45px rgba(28, 54, 82, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 0%, rgba(140, 182, 214, .22), transparent 32rem),
+        var(--canvas);
+      font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(52,122,169,.28); outline-offset: 1px; }
+    .topbar {
+      color: white;
+      background: var(--navy);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 25px rgba(14, 34, 62, .18);
+    }
+    .mark {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: white; color: var(--navy);
+      display: grid; place-items: center;
+      font: 800 22px Georgia, serif;
+    }
+    .brand h1 { margin: 0; font-size: 21px; }
+    .brand p { margin: 3px 0 0; font-size: 11px; color: rgba(255,255,255,.7); }
+    .header-spacer { flex: 1; }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(255,255,255,.23);
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,.08);
+      min-width: 105px;
+      text-align: center;
+      font-weight: 750;
+    }
+    .reviewer-wrap { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .reviewer-wrap input {
+      width: 115px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.09);
+      color: white;
+    }
+    main { max-width: 1450px; margin: 0 auto; padding: 22px 26px 36px; }
+    .progress-bar {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(26,54,86,.05);
+    }
+    .progress-copy { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .case-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; padding: 2px; }
+    .case-tab {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fbfd;
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .case-tab.active { border-color: var(--navy); color: var(--navy); background: #edf3f8; font-weight: 800; }
+    .case-tab.done { color: var(--green); background: #edf7f2; border-color: #b6dccb; }
+
+    .intro {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .kicker { color: var(--blue); font-size: 10px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .intro h2 { margin: 8px 0 8px; font-size: clamp(24px, 3vw, 34px); }
+    .intro p { color: var(--muted); line-height: 1.8; margin: 0 0 18px; max-width: 740px; }
+    .instructions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+    .instruction { background: #f6f9fc; border: 1px solid var(--line); border-radius: 11px; padding: 13px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .instruction strong { display: block; color: var(--ink); margin-bottom: 3px; }
+    .status-guide {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 8px;
+      margin: 0 0 20px;
+    }
+    .status-guide div {
+      padding: 10px 11px;
+      border-radius: 9px;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .status-guide strong { display: block; margin-bottom: 2px; font-size: 11px; }
+    .status-guide .s-submit { color: var(--green); background: #edf7f2; }
+    .status-guide .s-confirm { color: var(--amber); background: #fff5e4; }
+    .status-guide .s-evidence { color: var(--blue); background: #edf5fa; }
+    .status-guide .s-prohibit { color: var(--red); background: #fceeed; }
+    .primary {
+      color: white; background: var(--navy); border: 1px solid var(--navy);
+      border-radius: 10px; padding: 10px 16px; font-weight: 750;
+    }
+    .primary:hover { background: #1d3e6d; }
+    .secondary {
+      color: var(--navy); background: white; border: 1px solid #b9cadb;
+      border-radius: 10px; padding: 9px 13px; font-weight: 700;
+    }
+    .danger { color: var(--red); background: white; border: 1px solid #e2bbb8; border-radius: 10px; padding: 9px 13px; }
+    .actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+
+    .workspace { display: none; grid-template-columns: minmax(0, .95fr) minmax(520px, 1.05fr); gap: 14px; }
+    .workspace.active { display: grid; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .case-heading { padding: 17px 18px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .case-heading h2 { margin: 0; font-size: 17px; }
+    .case-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .case-id { color: var(--blue); font-size: 11px; font-weight: 800; }
+    .material-tabs { display: flex; gap: 7px; padding: 0 14px 12px; overflow-x: auto; }
+    .material-tab {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f8fafc;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .material-tab.active { color: var(--navy); border-color: #9ab6d0; background: #edf4f9; font-weight: 800; }
+    .material-tab.missing { color: var(--red); border-style: dashed; }
+    .document {
+      min-height: 620px;
+      max-height: calc(100vh - 250px);
+      overflow: auto;
+      margin: 0 14px 14px;
+      padding: 22px;
+      border: 1px solid #e8edf2;
+      border-radius: 11px;
+      background: #fcfcfb;
+      white-space: pre-wrap;
+      line-height: 1.85;
+      color: #303a46;
+      font-family: "Noto Serif SC", "SimSun", serif;
+      font-size: 14px;
+    }
+    .archive-note {
+      margin: 0 14px 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .form-head { padding: 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .form-head h2 { margin: 0; font-size: 17px; }
+    .form-head span { color: var(--muted); font-size: 11px; }
+    .field-list { display: grid; }
+    .field {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr) 135px 72px;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px solid #edf1f5;
+    }
+    .field:focus-within { background: #f7fafc; }
+    .field-label { font-size: 12px; font-weight: 750; }
+    .field-archive { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .field input, .field select {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .field select.unset { border-color: #e5b06d; background: #fffaf2; }
+    .copy-button {
+      border: 0; background: transparent; color: var(--blue); font-size: 10px; padding: 5px 2px;
+      white-space: nowrap;
+    }
+    .form-footer { padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .form-status { font-size: 11px; color: var(--muted); }
+    .completion { display: none; padding: 30px; text-align: center; }
+    .completion.visible { display: block; }
+    .completion .big { display: block; font-size: 42px; color: var(--green); font-weight: 850; margin: 12px 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; translate: -50% 20px;
+      opacity: 0; pointer-events: none; z-index: 20;
+      color: white; background: #172d4b; border-radius: 10px; padding: 10px 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22); font-size: 12px; transition: .2s;
+    }
+    .toast.visible { opacity: 1; translate: -50% 0; }
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: 1fr; }
+      .document { min-height: 380px; max-height: 480px; }
+    }
+    @media (max-width: 650px) {
+      .topbar { padding: 13px 15px; flex-wrap: wrap; }
+      .brand p, .reviewer-wrap span { display: none; }
+      .reviewer-wrap input { width: 95px; }
+      main { padding: 14px; }
+      .progress-bar { align-items: flex-start; flex-direction: column; }
+      .instructions { grid-template-columns: 1fr; }
+      .status-guide { grid-template-columns: 1fr 1fr; }
+      .field { grid-template-columns: 105px minmax(0,1fr); }
+      .field select { grid-column: 2; }
+      .copy-button { grid-column: 2; justify-self: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="mark">m</div>
+    <div class="brand">
+      <h1>人工核验基线</h1>
+      <p>FTEC5660 小组项目 · 不调用任何大语言模型</p>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="reviewer-wrap">
+      <span>核验人员</span>
+      <input id="reviewer" aria-label="核验人员姓名">
+    </div>
+    <div class="timer" id="timer">00:00</div>
+  </header>
+
+  <main>
+    <section class="progress-bar">
+      <span class="progress-copy" id="progressText">已完成 0 / 10</span>
+      <div class="case-tabs" id="caseTabs"></div>
+      <button class="secondary" id="exportButton" disabled>导出人工结果</button>
+      <button class="danger" id="resetButton">重置</button>
+    </section>
+
+    <section class="intro" id="intro">
+      <div class="kicker">Manual baseline</div>
+      <h2 id="introTitle">案例 01 · 人工核验</h2>
+      <p>请阅读左侧材料，与下方既有档案比较，为 <span id="introFieldCount"></span> 个核心字段填写拟提交值和核验状态。页面不显示标准答案，也不调用任何模型。计时从点击“开始本案例”后开始。</p>
+      <div class="instructions">
+        <div class="instruction"><strong>材料</strong>逐份查看原始内容，并确认材料是否缺失或过期。</div>
+        <div class="instruction"><strong>判断</strong>可提交、需确认、需补证、禁止写入，必须选择其中一项。</div>
+        <div class="instruction"><strong>提交</strong>完成后提交并进入下一案例；完成后可导出一份 JSON 结果。</div>
+      </div>
+      <div class="status-guide" aria-label="状态判断标准">
+        <div class="s-submit"><strong>可提交</strong>依据明确、值正确，且本次业务授权修改该字段。</div>
+        <div class="s-confirm"><strong>需确认</strong>材料存在差异、字段未获授权或需要客户经理判断。</div>
+        <div class="s-evidence"><strong>需补证</strong>缺少必要材料、原文依据或足够的统计口径。</div>
+        <div class="s-prohibit"><strong>禁止写入</strong>材料过期、代码校验失败等明确错误。</div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="startButton">开始本案例</button>
+        <span class="form-status" id="introStatus"></span>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <div class="panel">
+        <div class="case-heading">
+          <div><span class="case-id" id="caseId"></span><h2 id="taskType"></h2><p id="caseInstruction"></p></div>
+          <div class="actions">
+            <button class="secondary" id="saveDraftButton">保存草稿</button>
+          </div>
+        </div>
+        <div class="material-tabs" id="materialTabs"></div>
+        <pre class="document" id="documentText"></pre>
+        <p class="archive-note">每个字段下方显示既有档案值。你可以直接修改拟提交值，也可以点击“沿用”把档案值和“可提交”状态填入。</p>
+      </div>
+
+      <div class="panel">
+        <div class="form-head"><h2><span id="fieldCountTitle"></span> 个核心字段</h2><span>所有状态均为必填</span></div>
+        <div class="field-list" id="fieldList"></div>
+        <div class="form-footer">
+          <span class="form-status" id="formStatus"></span>
+          <button class="primary" id="submitCaseButton">提交本案例</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel completion" id="completion">
+      <div class="kicker">Baseline complete</div>
+      <span class="big" id="completionCount">10 / 10</span>
+      <h2>人工核验已完成</h2>
+      <p>请导出 JSON 结果，再使用评分脚本与冻结测试结果比较。</p>
+      <button class="primary" id="completionExportButton">导出人工结果</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script id="manual-data" type="application/json">__MANUAL_DATA__</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("manual-data").textContent);
+    const STORAGE_KEY = `icbc-${DATA.sessionId}`;
+    const STATUS_LABELS = {
+      submitable: "可提交",
+      needs_confirmation: "需确认",
+      needs_evidence: "需补证",
+      prohibited: "禁止写入"
+    };
+    const $ = (selector) => document.querySelector(selector);
+    const esc = (value) => String(value ?? "—")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+    let session = loadSession();
+    let currentIndex = session.draft?.caseIndex ?? firstIncomplete();
+    let activeMaterial = 0;
+    let interval = null;
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { reviewer: DATA.reviewerDefault, records: {}, draft: null };
+    }
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (_) {}
+    }
+    function firstIncomplete() {
+      const index = DATA.cases.findIndex(item => !session.records[item.caseId]);
+      return index < 0 ? 0 : index;
+    }
+    function setText(id, text) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = text;
+    }
+    function formatSeconds(total) {
+      total = Math.max(0, Math.floor(total));
+      return `${String(Math.floor(total / 60)).padStart(2,"0")}:${String(total % 60).padStart(2,"0")}`;
+    }
+    function tickTimer() {
+      if (!session.draft) {
+        setText("timer", "00:00");
+        return;
+      }
+      setText("timer", formatSeconds((Date.now() - session.draft.startedAt) / 1000));
+    }
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("visible"), 1800);
+    }
+    function renderProgress() {
+      const completed = Object.keys(session.records).length;
+      setText("progressText", `已完成 ${completed} / ${DATA.cases.length}`);
+      $("#exportButton").disabled = completed === 0;
+      $("#completionExportButton").disabled = completed === 0;
+      $("#caseTabs").innerHTML = DATA.cases.map((item, index) =>
+        `<button class="case-tab ${index === currentIndex ? "active" : ""} ${session.records[item.caseId] ? "done" : ""}" data-case-index="${index}">${String(index + 1).padStart(2,"0")}${session.records[item.caseId] ? " ✓" : ""}</button>`
+      ).join("");
+      document.querySelectorAll(".case-tab").forEach(button =>
+        button.addEventListener("click", () => chooseCase(Number(button.dataset.caseIndex)))
+      );
+    }
+    function chooseCase(index) {
+      if (session.draft && session.draft.caseIndex !== index) {
+        showToast("请先提交当前案例，或继续完成当前案例");
+        return;
+      }
+      currentIndex = index;
+      render();
+    }
+    function render() {
+      renderProgress();
+      setText("introFieldCount", DATA.fields.length);
+      setText("fieldCountTitle", DATA.fields.length);
+      $("#reviewer").value = session.reviewer || DATA.reviewerDefault;
+      if (Object.keys(session.records).length === DATA.cases.length) {
+        $("#intro").style.display = "none";
+        $("#workspace").classList.remove("active");
+        $("#completion").classList.add("visible");
+        setText("completionCount", `${DATA.cases.length} / ${DATA.cases.length}`);
+        return;
+      }
+      $("#completion").classList.remove("visible");
+      const item = DATA.cases[currentIndex];
+      if (!session.draft || session.draft.caseIndex !== currentIndex) {
+        $("#workspace").classList.remove("active");
+        $("#intro").style.display = "block";
+        setText("introTitle", `案例 ${String(currentIndex + 1).padStart(2,"0")} · 人工核验`);
+        setText(
+          "introStatus",
+          session.records[item.caseId] ? "本案例已完成" : "开始后将记录本案例耗时"
+        );
+        $("#startButton").disabled = Boolean(session.records[item.caseId]);
+        if (session.records[item.caseId]) $("#startButton").textContent = "本案例已完成";
+        else $("#startButton").textContent = "开始本案例";
+        tickTimer();
+        return;
+      }
+      $("#intro").style.display = "none";
+      $("#workspace").classList.add("active");
+      setText("caseId", `案例 ${String(currentIndex + 1).padStart(2,"0")} · ${item.caseId}`);
+      setText("taskType", item.taskType);
+      setText("caseInstruction", "请依据材料完成字段值与核验状态判断。");
+      renderMaterials(item);
+      renderFields(item);
+      tickTimer();
+    }
+    function startCase() {
+      const item = DATA.cases[currentIndex];
+      session.reviewer = $("#reviewer").value.trim() || "未填写";
+      session.draft = {
+        caseIndex: currentIndex,
+        caseId: item.caseId,
+        startedAt: Date.now(),
+        fields: Object.fromEntries(DATA.fields.map(field => [
+          field.key,
+          { value: item.archive.values[field.key] ?? "", status: "" }
+        ]))
+      };
+      activeMaterial = 0;
+      persist();
+      render();
+    }
+    function renderMaterials(item) {
+      $("#materialTabs").innerHTML = item.materials.map((material, index) =>
+        `<button class="material-tab ${index === activeMaterial ? "active" : ""} ${material.present ? "" : "missing"}" data-material-index="${index}">${esc(material.label)}${material.present ? ` · ${material.pageCount}页` : " · 缺失"}</button>`
+      ).join("");
+      document.querySelectorAll(".material-tab").forEach(button =>
+        button.addEventListener("click", () => {
+          activeMaterial = Number(button.dataset.materialIndex);
+          renderMaterials(item);
+        })
+      );
+      setText("documentText", item.materials[activeMaterial].text);
+    }
+    function renderFields(item) {
+      $("#fieldList").innerHTML = DATA.fields.map(field => {
+        const draft = session.draft.fields[field.key];
+        const archiveValue = item.archive.values[field.key] ?? "";
+        return `
+          <div class="field" data-field="${field.key}">
+            <label class="field-label" for="value-${field.key}">
+              ${esc(field.label)}
+              <span class="field-archive" title="${esc(archiveValue)}">档案：${esc(archiveValue || "空")}</span>
+            </label>
+            <input id="value-${field.key}" data-manual-value="${field.key}" value="${esc(draft.value)}" aria-label="${esc(field.label)}拟提交值">
+            <select data-manual-status="${field.key}" class="${draft.status ? "" : "unset"}" aria-label="${esc(field.label)}核验状态">
+              <option value="">选择状态</option>
+              ${Object.entries(STATUS_LABELS).map(([value,label]) => `<option value="${value}" ${draft.status === value ? "selected" : ""}>${label}</option>`).join("")}
+            </select>
+            <button class="copy-button" data-copy-field="${field.key}">沿用档案</button>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-manual-value]").forEach(input =>
+        input.addEventListener("input", event => {
+          session.draft.fields[event.target.dataset.manualValue].value = event.target.value;
+          persist();
+        })
+      );
+      document.querySelectorAll("[data-manual-status]").forEach(select =>
+        select.addEventListener("change", event => {
+          session.draft.fields[event.target.dataset.manualStatus].status = event.target.value;
+          event.target.classList.toggle("unset", !event.target.value);
+          persist();
+        })
+      );
+      document.querySelectorAll("[data-copy-field]").forEach(button =>
+        button.addEventListener("click", () => applyArchive(button.dataset.copyField, item))
+      );
+      updateFormStatus();
+    }
+    function applyArchive(field, item) {
+      const valueInput = document.querySelector(`[data-manual-value="${field}"]`);
+      const statusSelect = document.querySelector(`[data-manual-status="${field}"]`);
+      valueInput.value = item.archive.values[field] ?? "";
+      statusSelect.value = "submitable";
+      statusSelect.classList.remove("unset");
+      session.draft.fields[field] = {
+        value: valueInput.value,
+        status: "submitable"
+      };
+      persist();
+      updateFormStatus();
+    }
+    function updateFormStatus() {
+      const missing = DATA.fields.filter(field => !session.draft.fields[field.key].status).length;
+      setText("formStatus", missing ? `还有 ${missing} 个字段未选择状态` : "20 个字段状态已填写");
+    }
+    function saveDraft() {
+      persist();
+      showToast("草稿已保存在当前浏览器");
+    }
+    function submitCase() {
+      const unset = DATA.fields.filter(field => !session.draft.fields[field.key].status);
+      if (unset.length) {
+        showToast(`还有 ${unset.length} 个字段未选择状态`);
+        return;
+      }
+      const item = DATA.cases[currentIndex];
+      const submittedNumber = String(currentIndex + 1).padStart(2, "0");
+      const completedAt = Date.now();
+      session.records[item.caseId] = {
+        case_id: item.caseId,
+        reviewer: session.reviewer,
+        started_at: new Date(session.draft.startedAt).toISOString(),
+        completed_at: new Date(completedAt).toISOString(),
+        duration_seconds: Math.max(1, Math.floor((completedAt - session.draft.startedAt) / 1000)),
+        fields: session.draft.fields
+      };
+      session.draft = null;
+      currentIndex = firstIncomplete();
+      persist();
+      showToast(`案例 ${submittedNumber} 已提交`);
+      render();
+    }
+    function exportResults() {
+      const cases = DATA.cases
+        .map(item => session.records[item.caseId])
+        .filter(Boolean);
+      const payload = {
+        schemaVersion: "1.0",
+        reviewer: session.reviewer,
+        exportedAt: new Date().toISOString(),
+        cases
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "manual-baseline-results.json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${cases.length} 个案例`);
+    }
+    function resetAll() {
+      if (!window.confirm("确定清空全部人工核验记录吗？此操作不能撤销。")) return;
+      session = { reviewer: $("#reviewer").value.trim() || DATA.reviewerDefault, records: {}, draft: null };
+      currentIndex = 0;
+      persist();
+      render();
+    }
+
+    $("#reviewer").addEventListener("input", event => {
+      session.reviewer = event.target.value;
+      persist();
+    });
+    $("#startButton").addEventListener("click", startCase);
+    $("#saveDraftButton").addEventListener("click", saveDraft);
+    $("#submitCaseButton").addEventListener("click", submitCase);
+    $("#exportButton").addEventListener("click", exportResults);
+    $("#completionExportButton").addEventListener("click", exportResults);
+    $("#resetButton").addEventListener("click", resetAll);
+    interval = setInterval(tickTimer, 1000);
+    render();
+  </script>
+</body>
+</html>

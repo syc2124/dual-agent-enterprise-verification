@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local generated data and experiment outputs
+data/generated/
+data/adversarial/
+data/private/
+outputs/
+output/
+tmp/
+.playwright-cli/
+
+# Local course references and private working records
+references/
+app/manual_baseline.html
+app/manual_baseline_zhang.html
+app/manual_baseline_retry.html
+app/manual-baseline-preview.png
+docs/李欣锐人工基线*.md
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
