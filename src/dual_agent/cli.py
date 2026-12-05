@@ -22,6 +22,7 @@ from .generator import (
 )
 from .pipeline import run_case
 from .simulation import SimulationError, build_confirmation_pack, simulate_commit
+from .webapp import run_server
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -179,6 +180,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     manual_eval.add_argument("--hourly-rate", type=float, default=100.0)
 
+    serve = subparsers.add_parser("serve", help="启动客户经理工作台")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+
     manual_merge = subparsers.add_parser(
         "merge-manual-results",
         help="合并两位核验人员导出的 JSON 结果",
@@ -289,6 +294,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"reviewer={merged['reviewer']}")
         print(f"case_count={len(merged['cases'])}")
         print(f"output={args.output.resolve()}")
+        return 0
+
+    if args.command == "serve":
+        run_server(host=args.host, port=args.port)
         return 0
 
     if args.command == "evaluate-manual-baseline":

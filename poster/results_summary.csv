@@ -1,0 +1,8 @@
+experiment,evaluation_cases,evaluated_fields,mode,status_accuracy_pct,field_value_accuracy_pct,anomaly_recall_pct,false_prohibited,avg_runtime_seconds,avg_cost_cny,avg_llm_calls,routing_trigger_rate_pct
+frozen_test_40,40,20,single,100.00,,100.00,0,10.06,0.0216,1.00,0.00
+frozen_test_40,40,20,dual,100.00,,100.00,0,31.17,0.0693,2.10,100.00
+frozen_test_40,40,20,adaptive,100.00,,100.00,0,16.39,0.0333,1.30,30.00
+human_quick_baseline,10,7,human,70.00,75.71,,,78.80,2.1889,,
+matched_model_baseline,10,7,single,100.00,97.14,,0,10.36,0.0219,,
+matched_model_baseline,10,7,dual,100.00,97.14,,0,34.29,0.0742,,
+matched_model_baseline,10,7,adaptive,100.00,97.14,,0,16.02,0.0370,,40.00

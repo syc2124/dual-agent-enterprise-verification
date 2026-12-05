@@ -1,0 +1,2119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工e智录 · 客户经理工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --navy: #132f58;
+      --navy-2: #1d3d6d;
+      --ink: #172333;
+      --muted: #667487;
+      --line: #dce4ed;
+      --canvas: #eef3f8;
+      --panel: #fff;
+      --blue: #367fae;
+      --blue-soft: #eaf3f9;
+      --green: #27765a;
+      --green-soft: #eaf6f0;
+      --amber: #9c5c10;
+      --amber-soft: #fff3df;
+      --red: #ad3b36;
+      --red-soft: #fbeceb;
+      --shadow: 0 18px 46px rgba(23, 50, 82, .09);
+    }
+    * { box-sizing: border-box; }
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 0%, rgba(142, 182, 215, .22), transparent 33rem),
+        var(--canvas);
+      font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(54,127,174,.3); outline-offset: 1px; }
+    .topbar {
+      color: white;
+      background: linear-gradient(110deg, rgba(255,255,255,.07), transparent 36%), var(--navy);
+      box-shadow: 0 7px 25px rgba(15, 34, 60, .18);
+    }
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 17px 26px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .mark {
+      width: 41px; height: 41px; border-radius: 12px; display: grid; place-items: center;
+      background: white; color: var(--navy); font: 800 22px Georgia, serif;
+    }
+    .brand h1 { margin: 0; font-size: 21px; }
+    .brand p { margin: 3px 0 0; color: rgba(255,255,255,.68); font-size: 11px; }
+    .topbar-status { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .top-chip {
+      padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.8); font-size: 10px;
+    }
+    main { max-width: 1420px; margin: 0 auto; padding: 24px 26px 42px; }
+    .page-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; margin-bottom: 18px; }
+    .kicker { color: var(--blue); font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .page-head h2 { margin: 7px 0 6px; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.03em; }
+    .page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .secondary, .primary, .ghost {
+      border-radius: 10px; padding: 9px 13px; font-weight: 750; font-size: 11px;
+    }
+    .secondary { color: var(--navy); background: white; border: 1px solid #b8cadd; }
+    .primary { color: white; background: var(--navy); border: 1px solid var(--navy); }
+    .primary:hover { background: var(--navy-2); }
+    .primary:disabled, .secondary:disabled { opacity: .45; cursor: not-allowed; }
+    .ghost { color: var(--muted); background: transparent; border: 0; }
+    .layout { display: grid; grid-template-columns: 190px minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); overflow: hidden; }
+    .main-panel { overflow: visible; }
+    .side-nav { position: sticky; top: 18px; padding: 12px; }
+    .nav-heading { padding: 8px 9px 12px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-item {
+      width: 100%; display: grid; grid-template-columns: 8px minmax(0,1fr) auto; gap: 8px; align-items: center;
+      border: 1px solid transparent; border-radius: 10px; padding: 11px 9px;
+      color: #526176; background: transparent; text-align: left; font-size: 11px; font-weight: 750;
+    }
+    .nav-item:hover { background: #f3f7fb; color: var(--navy); }
+    .nav-item.active { color: white; background: var(--navy); }
+    .nav-item:disabled { color: #a7b0bb; background: transparent; cursor: not-allowed; }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: #c4ccd5; }
+    .nav-item.active .nav-dot { background: #9ed5b8; }
+    .nav-item.done:not(.active) .nav-dot { background: var(--green); }
+    .nav-state { color: #93a0ae; font-size: 8px; font-weight: 600; }
+    .nav-item.active .nav-state { color: rgba(255,255,255,.66); }
+    .ledger-section { padding: 13px 15px; }
+    .ledger-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .ledger-head h3 { margin: 3px 0 3px; font-size: 18px; }
+    .ledger-head p { margin: 0; color: var(--muted); font-size: 10px; }
+    .ledger-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .ledger-actions select {
+      border: 1px solid #b8cadd; border-radius: 10px; padding: 9px 10px;
+      color: var(--navy); background: white; font-size: 11px; font-weight: 750;
+    }
+    .ledger-toolbar { display: flex; gap: 7px; margin: 9px 0 6px; flex-wrap: wrap; }
+    .ledger-toolbar input, .ledger-toolbar select {
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: white; font-size: 9px;
+    }
+    .ledger-toolbar input { flex: 1; min-width: 210px; }
+    .ledger-summary { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+    .ledger-stat { padding: 4px 7px; border-radius: 7px; color: var(--muted); background: #f3f7fa; font-size: 8px; }
+    .ledger-stat strong { color: var(--navy); font-size: 12px; margin-right: 3px; }
+    .ledger-list { display: grid; gap: 4px; }
+    .ledger-columns {
+      display: grid; grid-template-columns: minmax(150px,1.4fr) 95px 92px 105px 65px 90px 155px;
+      gap: 8px; padding: 0 10px 4px; color: #8592a1; font-size: 8px; font-weight: 750;
+    }
+    .ledger-row {
+      display: grid; grid-template-columns: minmax(150px,1.4fr) 95px 92px 105px 65px 90px 92px;
+      gap: 8px; align-items: center; padding: 5px 9px; border: 1px solid var(--line);
+      border-radius: 9px; background: #fbfcfe;
+    }
+    .ledger-row:hover { border-color: #a9c3d8; background: #f7fafc; }
+    .ledger-company strong { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ledger-company small, .ledger-cell small { display: block; color: var(--muted); font-size: 8px; line-height: 1.2; margin-top: 1px; }
+    .ledger-cell { color: #445469; font-size: 9px; line-height: 1.2; }
+    .ledger-cell strong { display: block; font-size: 10px; color: var(--ink); }
+    .stage-badge { display: inline-flex; border-radius: 999px; padding: 4px 7px; font-size: 8px; font-weight: 750; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
+    .stage-badge.completed { color: var(--green); background: var(--green-soft); }
+    .stage-badge.review { color: var(--amber); background: var(--amber-soft); }
+    .ledger-open { border: 1px solid #b8cadd; border-radius: 7px; padding: 5px 7px; color: var(--navy); background: white; font-size: 9px; font-weight: 750; white-space: nowrap; }
+    .ledger-actions-cell { display: flex; gap: 5px; justify-content: flex-end; }
+    .ledger-delete { border: 1px solid #ddb7b3; border-radius: 7px; padding: 5px 7px; color: var(--red); background: white; font-size: 9px; font-weight: 750; }
+    .ledger-empty { padding: 34px 20px; text-align: center; border: 1px dashed #cdd9e4; border-radius: 12px; color: var(--muted); font-size: 11px; }
+    .ledger-pagination {
+      display: flex; justify-content: flex-end; margin-top: 7px; padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+    .section { padding: 18px; border-bottom: 1px solid var(--line); }
+    .section:last-child { border-bottom: 0; }
+    .section-title { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .step {
+      width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%;
+      display: grid; place-items: center; background: var(--navy); color: white;
+      font-size: 10px; font-weight: 800;
+    }
+    .section-title h3 { margin: 0; font-size: 15px; }
+    .section-title > span:last-child { color: var(--muted); font-size: 11px; margin-left: auto; }
+    .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .scenario-card {
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fbfcfe;
+      text-align: left; color: var(--ink); transition: .16s ease;
+    }
+    .scenario-card:hover, .scenario-card.active { border-color: #8fb2ce; background: #f2f7fb; }
+    .scenario-card.active { box-shadow: inset 0 0 0 1px #8fb2ce; }
+    .scenario-card strong { display: block; font-size: 13px; }
+    .scenario-card span { display: block; color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 5px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { display: block; color: var(--muted); font-size: 10px; margin-bottom: 5px; }
+    .form-field input, .form-field textarea, .form-field select {
+      width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px;
+      color: var(--ink); background: white;
+    }
+    .form-field textarea { resize: vertical; min-height: 62px; }
+    .mode-hint { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .field-picker { margin-top: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fafcfe; }
+    .field-picker summary { cursor: pointer; color: var(--ink); font-size: 12px; font-weight: 700; }
+    .field-checks { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px 10px; margin-top: 10px; }
+    .field-checks label { color: var(--muted); font-size: 10px; display: flex; gap: 5px; align-items: center; }
+    .field-checks input { accent-color: var(--navy); }
+    .upload-list { display: grid; gap: 8px; }
+    .upload-item {
+      border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px;
+      display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
+      background: #fbfcfe; transition: .15s ease;
+    }
+    .upload-item.dragging { border-color: var(--blue); background: var(--blue-soft); }
+    .upload-name { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 750; }
+    .doc-icon { width: 26px; height: 32px; border: 1.4px solid #8392a4; border-radius: 5px; position: relative; flex: 0 0 auto; }
+    .doc-icon::after { content: ""; position: absolute; left: 5px; right: 5px; top: 11px; border-top: 1.2px solid #8392a4; box-shadow: 0 5px #8392a4; }
+    .upload-meta { color: var(--muted); font-size: 10px; margin: 4px 0 0 35px; }
+    .upload-meta.ok { color: var(--green); }
+    .upload-meta.missing { color: var(--red); }
+    .upload-actions { display: flex; gap: 6px; align-items: center; }
+    .file-button { display: inline-block; }
+    .file-button input { display: none; }
+    .readiness { position: sticky; top: 18px; }
+    .readiness-head { padding: 18px; color: white; background: var(--navy); }
+    .readiness-head small { color: rgba(255,255,255,.68); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .readiness-head h3 { margin: 6px 0; font-size: 18px; }
+    .readiness-head p { margin: 0; color: rgba(255,255,255,.72); font-size: 11px; line-height: 1.6; }
+    .readiness-body { padding: 16px; }
+    .check-list { display: grid; gap: 9px; margin-bottom: 16px; }
+    .check-row { display: flex; gap: 9px; align-items: center; font-size: 11px; color: var(--muted); }
+    .check-dot { width: 19px; height: 19px; border-radius: 50%; background: #eef2f6; color: #8492a3; display: grid; place-items: center; font-size: 10px; }
+    .check-row.done .check-dot { background: var(--green-soft); color: var(--green); }
+    .check-row.fail .check-dot { background: var(--red-soft); color: var(--red); }
+    .task-id { font: 11px Consolas, monospace; background: #f4f7fa; border-radius: 8px; padding: 9px; color: var(--muted); word-break: break-all; margin-bottom: 13px; }
+    .notice {
+      margin-top: 12px; padding: 10px 11px; border-radius: 9px; font-size: 10px; line-height: 1.65;
+      color: var(--blue); background: var(--blue-soft);
+    }
+    .notice.error { color: var(--red); background: var(--red-soft); }
+    .notice.success { color: var(--green); background: var(--green-soft); }
+    .progress-timeline { display: none; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .progress-timeline.visible { display: block; }
+    .timeline-row { position: relative; padding-left: 22px; margin-bottom: 10px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .timeline-row::before { content: ""; position: absolute; left: 4px; top: 4px; width: 7px; height: 7px; border-radius: 50%; background: #b7c2cc; }
+    .timeline-row.done::before { background: var(--green); }
+    .timeline-row.active { color: var(--navy); font-weight: 700; }
+    .timeline-row.active::before { background: var(--blue); box-shadow: 0 0 0 4px rgba(54,127,174,.13); }
+    .verification-head {
+      display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+      padding: 16px; border: 1px solid #c9d9e6; border-radius: 13px;
+      background: linear-gradient(120deg, #f5f9fc, #eef4f8);
+    }
+    .verification-head h3 { margin: 4px 0; font-size: 20px; }
+    .verification-head p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .verification-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+    .metric-card { padding: 12px; border-radius: 11px; border: 1px solid var(--line); background: #fbfcfe; }
+    .metric-card strong { display: block; font-size: 21px; line-height: 1; }
+    .metric-card span { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .metric-card.submitable strong { color: var(--green); }
+    .metric-card.confirmation strong { color: var(--amber); }
+    .metric-card.evidence strong { color: var(--blue); }
+    .metric-card.prohibited strong { color: var(--red); }
+    .scope-note { color: var(--muted); font-size: 10px; margin: -2px 0 12px; }
+    .field-toolbar { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-chip {
+      border: 1px solid var(--line); color: var(--muted); background: white;
+      border-radius: 999px; padding: 6px 9px; font-size: 10px;
+    }
+    .filter-chip.active { color: white; border-color: var(--navy); background: var(--navy); }
+    .field-search {
+      margin-left: auto; width: min(240px, 100%); border: 1px solid var(--line);
+      border-radius: 9px; padding: 8px 10px; font-size: 11px;
+    }
+    .verification-actionbar {
+      position: sticky; top: 10px; z-index: 8; display: flex; justify-content: space-between;
+      gap: 10px; align-items: center; margin: 0 0 10px; padding: 9px 10px;
+      border: 1px solid #c9d9e6; border-radius: 10px;
+      background: rgba(247, 251, 254, .96); backdrop-filter: blur(8px);
+      box-shadow: 0 5px 16px rgba(24, 50, 80, .08);
+    }
+    .pagination-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 9px; }
+    .page-button {
+      min-width: 28px; border: 1px solid var(--line); border-radius: 7px;
+      padding: 5px 7px; color: var(--muted); background: white; font-size: 9px;
+    }
+    .page-button.active { color: white; border-color: var(--navy); background: var(--navy); }
+    .page-button:disabled { opacity: .38; cursor: not-allowed; }
+    .review-action-group { display: flex; gap: 8px; align-items: center; }
+    .review-dirty { color: var(--muted); font-size: 9px; }
+    .review-save-page {
+      border: 1px solid var(--navy); border-radius: 8px; padding: 7px 11px;
+      color: white; background: var(--navy); font-size: 10px; font-weight: 800;
+    }
+    .review-save-page:disabled { opacity: .42; cursor: not-allowed; }
+    .verification-pagination-bottom {
+      display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .verification-list { display: grid; gap: 9px; }
+    .result-field {
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff;
+    }
+    .result-field.prohibited { border-left: 4px solid var(--red); }
+    .result-field.needs_confirmation { border-left: 4px solid var(--amber); }
+    .result-field.needs_evidence { border-left: 4px solid var(--blue); }
+    .result-field.submitable { border-left: 4px solid var(--green); }
+    .result-top { display: flex; gap: 12px; align-items: flex-start; padding: 12px 13px 9px; }
+    .result-title { min-width: 150px; }
+    .result-title strong { display: block; font-size: 13px; }
+    .result-title small { color: var(--muted); font: 9px Consolas, monospace; }
+    .result-reason { flex: 1; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .result-badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .status-badge, .scope-badge {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      padding: 5px 8px; font-size: 9px; font-weight: 750; white-space: nowrap;
+    }
+    .status-badge.submitable { color: var(--green); background: var(--green-soft); }
+    .status-badge.needs_confirmation { color: var(--amber); background: var(--amber-soft); }
+    .status-badge.needs_evidence { color: var(--blue); background: var(--blue-soft); }
+    .status-badge.prohibited { color: var(--red); background: var(--red-soft); }
+    .scope-badge { color: var(--muted); background: #eef2f6; }
+    .result-body {
+      display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.4fr);
+      gap: 10px; padding: 0 13px 12px;
+    }
+    .value-panel, .evidence-panel { border-radius: 9px; background: #f8fafc; padding: 10px; }
+    .value-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+    .value-grid label { display: block; color: var(--muted); font-size: 9px; margin-bottom: 3px; }
+    .value-grid div > strong { font-size: 11px; font-weight: 650; word-break: break-word; }
+    .review-value {
+      width: 100%; border: 1px solid var(--line); border-radius: 7px;
+      padding: 7px 8px; font-size: 11px; background: white;
+    }
+    .evidence-title { color: var(--muted); font-size: 9px; margin-bottom: 5px; }
+    .evidence-quote { margin: 0; color: #33465d; font-size: 10px; line-height: 1.55; }
+    .review-row { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 7px; margin-top: 8px; }
+    .review-panel { padding: 0 13px 12px; }
+    .review-row select, .review-row input, .review-row textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 7px;
+      padding: 7px 8px; font-size: 10px; background: white;
+    }
+    .review-row textarea { min-height: 33px; resize: vertical; }
+    .review-save { border: 0; border-radius: 7px; padding: 7px 10px; color: white; background: var(--navy); font-size: 10px; font-weight: 750; }
+    .review-save:disabled, .review-row input:disabled, .review-row select:disabled, .review-row textarea:disabled { opacity: .45; cursor: not-allowed; }
+    .review-history { margin-top: 7px; color: var(--green); font-size: 9px; line-height: 1.5; }
+    .empty-results { padding: 24px; text-align: center; color: var(--muted); font-size: 11px; }
+    .finalization-banner {
+      padding: 14px; border-radius: 12px; border: 1px solid #cfdde8;
+      color: #294c6b; background: linear-gradient(120deg, #f4f9fd, #edf4f8);
+      font-size: 11px; line-height: 1.7;
+    }
+    .finalization-banner strong { color: var(--navy); }
+    .finalization-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .final-candidate {
+      display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 9px;
+      align-items: flex-start; border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px; background: #fbfcfe;
+    }
+    .final-candidate input { margin-top: 3px; accent-color: var(--navy); }
+    .final-candidate strong { display: block; font-size: 11px; }
+    .final-candidate small { display: block; color: var(--muted); font-size: 9px; line-height: 1.5; margin-top: 3px; word-break: break-word; }
+    .final-form {
+      display: grid; grid-template-columns: 170px minmax(0,1fr) auto; gap: 8px;
+      align-items: start; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .final-form input, .final-form textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 8px;
+      padding: 8px 9px; font-size: 10px; background: white;
+    }
+    .final-form textarea { min-height: 38px; resize: vertical; }
+    .final-submit {
+      border: 1px solid var(--navy); border-radius: 8px; padding: 9px 12px;
+      color: white; background: var(--navy); font-size: 10px; font-weight: 800;
+      min-height: 38px;
+    }
+    .final-submit:disabled { opacity: .45; cursor: not-allowed; }
+    .finalization-note { margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .audit-result {
+      border: 1px solid #b9d9ca; border-radius: 13px; overflow: hidden;
+      background: #fbfffd;
+    }
+    .audit-hero { padding: 15px; color: white; background: linear-gradient(115deg, #1f604b, #2f7b61); }
+    .audit-hero.failed { background: linear-gradient(115deg, #873b36, #ad4d46); }
+    .audit-hero small { color: rgba(255,255,255,.7); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .audit-hero h3 { margin: 5px 0; font-size: 20px; }
+    .audit-hero p { margin: 0; color: rgba(255,255,255,.78); font-size: 10px; line-height: 1.6; }
+    .audit-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; padding: 12px; }
+    .audit-metric { border-radius: 9px; background: #f5f9f7; padding: 9px; }
+    .audit-metric strong { display: block; font-size: 15px; }
+    .audit-metric span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .audit-checks { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+    .audit-check { border-radius: 999px; padding: 5px 8px; color: var(--green); background: var(--green-soft); font-size: 9px; font-weight: 750; }
+    .audit-meta { display: grid; gap: 7px; padding: 0 12px 12px; }
+    .audit-meta code { display: block; padding: 8px; border-radius: 7px; background: #f3f7f5; color: #435b50; font: 9px Consolas, monospace; word-break: break-all; }
+    .audit-fields { display: grid; gap: 6px; padding: 0 12px 12px; }
+    .audit-field { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: 9px; }
+    .audit-field strong { font-size: 10px; }
+    .audit-actions { display: flex; justify-content: flex-end; padding: 0 12px 12px; }
+    .preview-backdrop {
+      position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+      padding: 24px; background: rgba(15, 31, 52, .52); backdrop-filter: blur(3px);
+    }
+    .preview-dialog {
+      width: min(760px, 100%); max-height: min(82vh, 860px); display: flex; flex-direction: column;
+      border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 24px 70px rgba(0,0,0,.25);
+    }
+    .preview-header { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; padding: 16px 18px; color: white; background: var(--navy); }
+    .preview-header h3 { margin: 3px 0; font-size: 17px; }
+    .preview-header p { margin: 0; color: rgba(255,255,255,.7); font-size: 10px; }
+    .preview-close { border: 1px solid rgba(255,255,255,.28); border-radius: 8px; padding: 6px 9px; color: white; background: rgba(255,255,255,.1); }
+    .preview-body { overflow: auto; padding: 15px 18px 18px; }
+    .preview-body img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid var(--line); border-radius: 10px; }
+    .preview-text {
+      margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px;
+      white-space: pre-wrap; word-break: break-word; color: #33465d; background: #f8fafc;
+      font: 11px/1.7 "Microsoft YaHei UI", sans-serif;
+    }
+    .preview-note { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .material-examples {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      margin-top: 7px; color: var(--muted); font-size: 8px;
+    }
+    .material-example-button {
+      border: 1px solid #cbd9e6; border-radius: 999px; padding: 3px 7px;
+      color: var(--navy); background: #f6f9fc; font-size: 8px; line-height: 1.35;
+    }
+    .material-example-button:hover { border-color: #8dabc8; background: #edf5fb; }
+    .material-example-button:disabled { opacity: .55; cursor: wait; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 50; translate: -50% 20px;
+      opacity: 0; pointer-events: none; color: white; background: #172d4b;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22); border-radius: 10px; padding: 10px 15px;
+      font-size: 11px; transition: .2s ease;
+    }
+    .toast.visible { opacity: 1; translate: -50% 0; }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 170px minmax(0, 1fr); }
+      .readiness { position: static; grid-column: 1 / -1; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .readiness { position: static; }
+      .side-nav { position: static; }
+      .nav-list { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      .nav-item { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .nav-dot, .nav-state { display: none; }
+      .ledger-row { grid-template-columns: 1fr 1fr; }
+      .ledger-columns { display: none; }
+      .ledger-company { grid-column: 1 / -1; }
+      .ledger-actions-cell { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+      main { padding: 18px 14px 34px; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .form-grid, .scenario-grid { grid-template-columns: 1fr; }
+      .field-checks { grid-template-columns: 1fr 1fr; }
+      .brand p, .top-chip { display: none; }
+      .verification-head, .result-top { flex-direction: column; }
+      .verification-metrics { grid-template-columns: 1fr 1fr; }
+      .result-body, .review-row { grid-template-columns: 1fr; }
+      .finalization-list, .final-form, .audit-metrics, .audit-field { grid-template-columns: 1fr; }
+      .verification-actionbar { position: sticky; top: 8px; flex-direction: column; align-items: stretch; }
+      .review-action-group { justify-content: space-between; }
+      .field-search { margin-left: 0; width: 100%; }
+      .result-badges { justify-content: flex-start; }
+      .section-title { flex-wrap: wrap; }
+      .section-title h3 { flex: 1; }
+      .section-title > span:last-child { flex-basis: 100%; margin-left: 34px; }
+      .nav-list { grid-template-columns: 1fr 1fr; }
+      .ledger-head { flex-direction: column; }
+      .ledger-actions { width: 100%; }
+      .ledger-actions button { flex: 1; }
+      .ledger-row { grid-template-columns: 1fr 1fr; }
+      .ledger-open { grid-column: 1 / -1; }
+      .ledger-actions-cell { justify-content: stretch; }
+      .ledger-actions-cell button { flex: 1; }
+      .preview-backdrop { padding: 10px; }
+      .preview-dialog { max-height: 90vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="mark">e</div>
+      <div class="brand">
+        <h1>工e智录</h1>
+        <p>客户经理资料核验工作台</p>
+      </div>
+      <div class="topbar-status">
+        <span class="top-chip">本地运行</span>
+        <span class="top-chip">人工确认</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head" id="pageHead">
+      <div>
+        <div class="kicker">Customer data verification</div>
+        <h2 id="pageTitle">客户业务台账</h2>
+        <p id="pageSubtitle">集中查看正在办理和已完成的客户资料核验任务。</p>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel side-nav" aria-label="主导航">
+        <div class="nav-heading">工作台导航</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-nav="ledger"><span class="nav-dot"></span><span>业务台账</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="intake"><span class="nav-dot"></span><span>资料受理</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="verify" disabled><span class="nav-dot"></span><span>智能核验</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="review" disabled><span class="nav-dot"></span><span>人工复核</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="confirm" disabled><span class="nav-dot"></span><span>确认回写</span><span class="nav-state"></span></button>
+        </nav>
+      </aside>
+
+      <div class="panel main-panel" id="mainPanel">
+        <section class="section ledger-section" id="ledgerSection">
+          <div class="ledger-head">
+            <div>
+              <div class="kicker">Client case ledger</div>
+              <h3>客户业务台账</h3>
+              <p>按业务阶段跟踪企业资料、材料完整性和待处理风险。</p>
+            </div>
+            <div class="ledger-actions">
+              <button class="primary" id="newTaskButton">新建任务</button>
+              <button class="secondary" id="demoNew">载入建档示例</button>
+              <button class="secondary" id="demoUpdate">载入变更示例</button>
+            </div>
+          </div>
+          <div class="ledger-toolbar">
+            <input id="ledgerSearch" placeholder="搜索企业名称或业务类型">
+            <select id="ledgerFilter">
+              <option value="all">全部任务</option>
+              <option value="active">进行中</option>
+              <option value="attention">有待办</option>
+              <option value="completed">已完成</option>
+            </select>
+          </div>
+          <div class="ledger-summary" id="ledgerSummary"></div>
+          <div class="ledger-columns">
+            <span>企业名称</span><span>业务</span><span>阶段</span><span>材料</span><span>待办</span><span>档案 / 更新</span><span></span>
+          </div>
+          <div class="ledger-list" id="ledgerList"></div>
+          <div class="ledger-pagination">
+            <div class="pagination-controls" id="ledgerPagination"></div>
+          </div>
+        </section>
+
+        <section class="section hidden" id="scenarioSection">
+          <div class="section-title"><span class="step">1</span><h3>选择业务场景</h3><span>两种核验逻辑</span></div>
+          <div class="scenario-grid">
+            <button class="scenario-card active" data-scenario="new_record">
+              <strong>首次建档</strong>
+              <span>新客户首次申请。无需既有档案，根据材料生成完整字段草稿。</span>
+            </button>
+            <button class="scenario-card" data-scenario="information_update">
+              <strong>资料变更</strong>
+              <span>已有客户修改信息。需要既有档案，并检查每项变更是否得到授权。</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section hidden" id="taskInfoSection">
+          <div class="section-title"><span class="step">2</span><h3>填写任务信息</h3><span>建立客户与业务上下文</span></div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="customerName">客户名称</label>
+              <input id="customerName" placeholder="例如：杭州启衡精密机械有限公司">
+            </div>
+            <div class="form-field">
+              <label for="businessType">业务类型</label>
+              <input id="businessType" value="新客户建档">
+            </div>
+            <div class="form-field full">
+              <label for="taskDescription">任务说明</label>
+              <textarea id="taskDescription" placeholder="例如：新建企业客户档案，或申请变更经营地址"></textarea>
+            </div>
+            <div class="form-field full">
+              <label for="verificationMode">核验模式</label>
+              <select id="verificationMode">
+                <option value="offline">本地规则演示（无需 API 密钥）</option>
+                <option value="adaptive">风险路由（DeepSeek）</option>
+                <option value="dual">双智能体（DeepSeek）</option>
+                <option value="single">单模型（DeepSeek）</option>
+              </select>
+              <p class="mode-hint" id="modeHint">离线模式执行同一套字段提取、规则与风险路由，不调用外部模型。</p>
+            </div>
+          </div>
+          <details class="field-picker">
+            <summary>本次任务允许处理的字段</summary>
+            <div class="field-checks" id="fieldChecks"></div>
+          </details>
+          <div style="margin-top:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="primary" id="createTaskButton">创建核验任务</button>
+            <span class="check-row" id="taskCreateState"></span>
+          </div>
+        </section>
+
+        <section class="section hidden" id="materialsSection">
+          <div class="section-title"><span class="step">3</span><h3>上传客户材料</h3><span>支持 TXT、MD、PDF、JPG、PNG</span></div>
+          <div class="upload-list" id="uploadList"></div>
+        </section>
+
+        <section class="section hidden" id="archiveSection">
+          <div class="section-title"><span class="step">4</span><h3>加载既有客户档案</h3><span>资料变更场景必需</span></div>
+          <div class="upload-item" id="archiveDrop">
+            <div>
+              <div class="upload-name"><span class="doc-icon"></span>既有档案（JSON / PDF）</div>
+              <p class="upload-meta missing" id="archiveMeta">尚未上传</p>
+            </div>
+            <div class="upload-actions">
+              <button class="secondary hidden" id="archivePreviewButton" type="button">查看</button>
+              <label class="secondary file-button">选择文件<input type="file" id="archiveInput" accept=".json,.pdf,application/json,application/pdf"></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section hidden" id="verificationSection">
+          <div class="section-title"><span class="step">5</span><h3>字段核验与人工复核</h3><span>拟提交值、原文证据与处理记录</span></div>
+          <div class="verification-head">
+            <div>
+              <div class="kicker">Verification result</div>
+              <h3 id="verificationTitle">核验结果</h3>
+              <p id="verificationMeta"></p>
+            </div>
+            <button class="secondary" id="toggleReviewHelp" type="button">填写说明</button>
+          </div>
+          <div class="verification-metrics" id="verificationMetrics"></div>
+          <p class="scope-note" id="scopeNote"></p>
+          <div class="verification-actionbar" id="verificationActionbar">
+            <div class="review-action-group hidden" id="reviewActionGroup">
+              <span class="review-dirty" id="reviewDirtyState">本页无未保存修改</span>
+              <button class="review-save-page" id="saveReviewPageButton" disabled>保存复核</button>
+            </div>
+          </div>
+          <div class="field-toolbar" id="verificationFilters"></div>
+          <input class="field-search" id="fieldSearch" placeholder="搜索字段、值或核验理由">
+          <div class="verification-list" id="verificationList"></div>
+          <div class="verification-pagination-bottom">
+            <div class="pagination-controls" id="verificationPageBottom"></div>
+          </div>
+        </section>
+
+        <section class="section hidden" id="finalizationSection">
+          <div class="section-title"><span class="step">6</span><h3>最终确认与模拟写回</h3><span>范围、版本、幂等键与保存后回读</span></div>
+          <div id="finalizationFormArea">
+            <div class="finalization-banner">
+              <strong>最终变更集确认</strong><br>
+              仅选择需要写入本次模拟档案的字段。系统会再次检查授权范围、拟提交值、档案版本和幂等键，并在写入后逐字段回读。
+            </div>
+            <div class="field-toolbar" style="margin-top:10px">
+              <button class="filter-chip" id="selectAllFinal" type="button">全选可确认字段</button>
+              <span class="scope-note" id="finalizationSummary" style="margin:0"></span>
+            </div>
+            <div class="finalization-list" id="finalizationList"></div>
+            <div class="final-form">
+              <input id="confirmedBy" value="客户经理（本机演示）" aria-label="最终确认人">
+              <textarea id="finalConfirmationNote" placeholder="填写最终确认依据，例如：已核对变更申请书、经营场所证明与既有档案"></textarea>
+              <button class="final-submit" id="finalizeButton">确认变更集并模拟写回</button>
+            </div>
+            <p class="finalization-note">当前仅为受控模拟，不连接真实银行系统，也不会修改原始档案文件。</p>
+          </div>
+          <div class="audit-result hidden" id="finalizationResult"></div>
+        </section>
+      </div>
+
+      <aside class="panel readiness">
+        <div class="readiness-head">
+          <small>Task readiness</small>
+          <h3 id="readinessTitle">等待创建任务</h3>
+          <p id="readinessHint">完成任务信息后，上传四类材料即可进入核验准备状态。</p>
+        </div>
+        <div class="readiness-body">
+          <div class="task-id" id="taskId">尚未选择客户</div>
+          <div class="check-list">
+            <div class="check-row" id="checkTask"><span class="check-dot">1</span>任务信息已创建</div>
+            <div class="check-row" id="checkMaterials"><span class="check-dot">2</span>四类材料已齐全</div>
+            <div class="check-row" id="checkArchive"><span class="check-dot">3</span><span id="archiveCheckLabel">既有档案已加载</span></div>
+            <div class="check-row" id="checkAuthorization"><span class="check-dot">4</span>处理字段已设置</div>
+          </div>
+          <button class="primary" id="startVerificationButton" disabled style="width:100%">开始核验</button>
+          <div class="notice" id="phaseNotice">材料检查通过后可执行字段核验；最终确认后仅在本地模拟写回与回读。</div>
+          <div class="progress-timeline" id="progressTimeline">
+            <div class="timeline-row done">材料清单与任务上下文已建立</div>
+            <div class="timeline-row">提取材料中的字段候选</div>
+            <div class="timeline-row">执行规则和双智能体核查</div>
+            <div class="timeline-row">最终确认、模拟写回与回读</div>
+          </div>
+          <button class="ghost" id="resetTaskButton" style="width:100%;margin-top:10px">重新创建任务</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <div class="preview-backdrop hidden" id="materialPreviewBackdrop">
+    <section class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="materialPreviewTitle">
+      <header class="preview-header">
+        <div>
+          <div class="kicker" style="color:rgba(255,255,255,.7)">Material preview</div>
+          <h3 id="materialPreviewTitle">客户材料预览</h3>
+          <p id="materialPreviewMeta"></p>
+        </div>
+        <button class="preview-close" id="materialPreviewClose" type="button">关闭</button>
+      </header>
+      <div class="preview-body" id="materialPreviewBody"></div>
+    </section>
+  </div>
+  <script>
+    const MATERIAL_TYPES = [
+      ["business_license", "营业执照"],
+      ["business_premises_proof", "经营场所证明"],
+      ["change_application", "变更申请书"],
+      ["authorization_letter", "授权委托书"]
+    ];
+    const FIELDS = [
+      ["company_name", "企业名称"], ["unified_social_credit_code", "统一社会信用代码"],
+      ["registered_address", "注册地址"], ["business_address", "经营地址"],
+      ["legal_representative", "法定代表人"], ["id_number", "证件号码"],
+      ["contact_person", "联系人"], ["contact_phone", "联系电话"],
+      ["establishment_date", "成立日期"], ["business_scope", "经营范围"],
+      ["registered_capital", "注册资本"], ["industry", "所属行业"],
+      ["revenue", "营业收入"], ["statistical_period", "统计期间"],
+      ["currency", "币种"], ["amount_unit", "金额单位"],
+      ["bank_name", "开户行"], ["bank_account", "账号"],
+      ["material_date", "材料日期"], ["archive_version", "档案版本"]
+    ];
+    const SCENARIOS = {
+      new_record: { label: "首次建档", type: "新客户建档", fields: FIELDS.map(item => item[0]) },
+      information_update: { label: "资料变更", type: "经营地址变更", fields: ["business_address"] }
+    };
+    const MATERIAL_EXAMPLES = {
+      change_application: [
+        {
+          variant: "address_conflict",
+          label: "地址冲突示例",
+          file: "企业客户资料变更申请书_地址冲突测试.pdf"
+        },
+        {
+          variant: "quarterly_revenue",
+          label: "季度收入示例",
+          file: "企业客户资料变更申请书_季度收入测试.pdf"
+        }
+      ],
+      business_premises_proof: [
+        {
+          variant: "expired_premises",
+          label: "证明过期示例",
+          file: "经营场所证明_已过期测试.pdf"
+        }
+      ],
+      authorization_letter: [
+        {
+          variant: "missing_authorization",
+          label: "缺少授权示例",
+          file: "授权委托书（缺失材料场景）"
+        }
+      ]
+    };
+    const STATUS = {
+      submitable: { label: "可提交", icon: "✓" },
+      needs_confirmation: { label: "需确认", icon: "!" },
+      needs_evidence: { label: "需补证", icon: "＋" },
+      prohibited: { label: "禁止写入", icon: "×" }
+    };
+    const DOCUMENT_NAMES = Object.fromEntries(MATERIAL_TYPES);
+    function ledgerPageSizeForViewport() {
+      if (window.innerWidth >= 1200 && window.innerHeight >= 900) return 12;
+      if (window.innerWidth >= 900 && window.innerHeight >= 760) return 10;
+      if (window.innerWidth >= 700 && window.innerHeight >= 600) return 8;
+      return 6;
+    }
+    const state = {
+      scenario: "new_record",
+      task: null,
+      activeNav: "ledger",
+      ledgerTasks: [],
+      ledgerFilter: "all",
+      ledgerQuery: "",
+      ledgerPage: 1,
+      ledgerPageSize: ledgerPageSizeForViewport(),
+      verificationFilter: "all",
+      verificationPage: 1,
+      verificationPageSize: 5,
+      query: "",
+      finalSelection: null,
+      reviewDrafts: new Map()
+    };
+    const PAGE_META = {
+      ledger: ["客户业务台账", "集中查看正在办理和已完成的客户资料核验任务。"],
+      intake: ["资料受理", "建立客户与业务上下文，受理材料和既有客户档案。"],
+      verify: ["智能核验", "运行提取、规则检查和智能体核查，查看字段证据。"],
+      review: ["人工复核", "处理需确认和需补证字段，记录客户经理判断。"],
+      confirm: ["确认回写", "完成最终确认、模拟写回、保存后回读与审计。"]
+    };
+    const $ = selector => document.querySelector(selector);
+    const esc = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("visible"), 1800);
+    }
+
+    function defaultNavForTask(task) {
+      if (!task) return "intake";
+      if (task.status === "draft") return "intake";
+      if (["ready_for_verification", "verifying"].includes(task.status)) return "verify";
+      if (task.status === "verification_completed") return "review";
+      return "confirm";
+    }
+
+    function navAvailability() {
+      const task = state.task;
+      const hasReport = Boolean(task?.verification?.report);
+      return {
+        ledger: true,
+        intake: true,
+        verify: Boolean(task && (task.readiness?.ready || hasReport)),
+        review: hasReport,
+        confirm: hasReport
+      };
+    }
+
+    function renderNavigation() {
+      const available = navAvailability();
+      const report = state.task?.verification?.report;
+      const completed = state.task?.status === "simulation_completed";
+      const completedStages = {
+        intake: Boolean(state.task?.readiness?.ready),
+        verify: Boolean(report),
+        review: completed,
+        confirm: completed
+      };
+      document.querySelectorAll("[data-nav]").forEach(button => {
+        const nav = button.dataset.nav;
+        button.disabled = !available[nav];
+        button.classList.toggle("active", state.activeNav === nav);
+        button.classList.toggle("done", Boolean(completedStages[nav]));
+        const stateLabel = button.querySelector(".nav-state");
+        if (stateLabel) {
+          stateLabel.textContent = completedStages[nav]
+            ? "完成"
+            : state.activeNav === nav && nav !== "ledger"
+              ? "当前"
+              : "";
+        }
+      });
+    }
+
+    function renderWorkspace() {
+      const nav = state.activeNav;
+      const intake = nav === "intake";
+      $("#ledgerSection").classList.toggle("hidden", nav !== "ledger");
+      $("#scenarioSection").classList.toggle("hidden", !intake);
+      $("#taskInfoSection").classList.toggle("hidden", !intake);
+      $("#materialsSection").classList.toggle("hidden", !intake || !state.task);
+      $("#archiveSection").classList.toggle(
+        "hidden",
+        !intake || !state.task || state.task.scenario !== "information_update"
+      );
+      $("#verificationSection").classList.toggle("hidden", !["verify", "review"].includes(nav));
+      $("#finalizationSection").classList.toggle("hidden", nav !== "confirm");
+      const meta = PAGE_META[nav];
+      setText("pageTitle", meta[0]);
+      setText("pageSubtitle", meta[1]);
+    }
+
+    function navigateTo(nav) {
+      if (!navAvailability()[nav]) {
+        showToast(nav === "verify" ? "请先完成资料受理" : "请先完成智能核验");
+        return;
+      }
+      if (nav === "confirm" && state.reviewDrafts.size) {
+        showToast("请先保存尚未提交的人工复核修改");
+        return;
+      }
+      state.activeNav = nav;
+      state.verificationPage = 1;
+      if (nav === "verify") state.verificationFilter = "all";
+      if (nav === "review") {
+        const items = state.task?.verification?.report?.items || [];
+        state.verificationFilter = items.some(item =>
+          item.scope_authorized && itemStatus(item) !== "submitable"
+        ) ? "attention" : "all";
+      }
+      render();
+      if (nav === "ledger") loadLedger();
+    }
+
+    async function loadLedger() {
+      try {
+        const response = await fetch("/api/tasks", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "业务台账加载失败");
+        state.ledgerTasks = data.tasks || [];
+        renderLedger();
+      } catch (error) {
+        state.ledgerTasks = [];
+        $("#ledgerList").innerHTML = `<div class="ledger-empty">${esc(error.message)}</div>`;
+      }
+    }
+
+    function renderLedger() {
+      const query = state.ledgerQuery.trim().toLowerCase();
+      const filtered = state.ledgerTasks.filter(task => {
+        const completed = task.status === "simulation_completed";
+        const attention = task.risk_count > 0
+          || !task.materials_complete
+          || task.status === "verification_completed";
+        const filterMatch = state.ledgerFilter === "all"
+          || (state.ledgerFilter === "active" && !completed)
+          || (state.ledgerFilter === "attention" && attention)
+          || (state.ledgerFilter === "completed" && completed);
+        const haystack = `${task.customer_name} ${task.task_id} ${task.business_type} ${task.scenario_label}`.toLowerCase();
+        return filterMatch && (!query || haystack.includes(query));
+      });
+      const total = state.ledgerTasks.length;
+      const active = state.ledgerTasks.filter(task => task.status !== "simulation_completed").length;
+      const attention = state.ledgerTasks.filter(task =>
+        task.risk_count > 0 || !task.materials_complete || task.status === "verification_completed"
+      ).length;
+      const completed = state.ledgerTasks.filter(task => task.status === "simulation_completed").length;
+      $("#ledgerSummary").innerHTML = [
+        ["全部", total],
+        ["进行中", active],
+        ["待处理", attention],
+        ["已完成", completed]
+      ].map(([label, count]) =>
+        `<span class="ledger-stat"><strong>${count}</strong>${label}</span>`
+      ).join("");
+      const pageCount = Math.max(1, Math.ceil(filtered.length / state.ledgerPageSize));
+      state.ledgerPage = Math.min(Math.max(state.ledgerPage, 1), pageCount);
+      const start = (state.ledgerPage - 1) * state.ledgerPageSize;
+      const pageTasks = filtered.slice(start, start + state.ledgerPageSize);
+      renderLedgerPagination(state.ledgerPage, pageCount, filtered.length, start, pageTasks.length);
+      if (!filtered.length) {
+        $("#ledgerList").innerHTML = '<div class="ledger-empty">暂无符合条件的客户业务。点击“新建任务”开始资料受理。</div>';
+        return;
+      }
+      $("#ledgerList").innerHTML = pageTasks.map(task => {
+        const completedTask = task.status === "simulation_completed";
+        const reviewStage = task.status === "verification_completed";
+        const archiveText = task.archive_required
+          ? (task.archive_present ? "已加载" : "待加载")
+          : "无需加载";
+        const updated = new Date(task.updated_at).toLocaleString("zh-CN", {
+          month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+        return `
+          <article class="ledger-row">
+            <div class="ledger-company">
+              <strong>${esc(task.customer_name)}</strong>
+            </div>
+            <div class="ledger-cell"><strong>${esc(task.scenario_label)}</strong><small>${esc(task.business_type)}</small></div>
+            <div class="ledger-cell"><span class="stage-badge ${completedTask ? "completed" : reviewStage ? "review" : ""}">${esc(task.stage_label)}</span><small>${esc(task.status_label)}</small></div>
+            <div class="ledger-cell"><strong>${task.material_count}/${task.required_material_count} 材料</strong><small>旧档案：${esc(archiveText)}</small></div>
+            <div class="ledger-cell"><strong>${task.risk_count}</strong><small>待处理风险</small></div>
+            <div class="ledger-cell"><strong>${esc(task.archive_version)}</strong><small>${esc(updated)}</small></div>
+            <div class="ledger-actions-cell">
+              <button class="ledger-open" data-open-task="${esc(task.task_id)}">${completedTask ? "查看结果" : "继续办理"}</button>
+              <button class="ledger-delete" data-delete-task="${esc(task.task_id)}">删除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-open-task]").forEach(button =>
+        button.addEventListener("click", () => restoreTask(button.dataset.openTask))
+      );
+      document.querySelectorAll("[data-delete-task]").forEach(button =>
+        button.addEventListener("click", () => deleteTask(button.dataset.deleteTask))
+      );
+    }
+
+    function renderLedgerPagination(page, pageCount, total, start, pageSize) {
+      const end = total ? start + pageSize : 0;
+      const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+        .map(number => `<button class="page-button ${number === page ? "active" : ""}" data-ledger-page="${number}">${number}</button>`)
+        .join("");
+      $("#ledgerPagination").innerHTML = `
+        <span>第 ${page}/${pageCount} 页 · 显示 ${end ? start + 1 : 0}-${end}/${total}</span>
+        <button class="page-button" data-ledger-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>上一页</button>
+        ${pages}
+        <button class="page-button" data-ledger-page="${page + 1}" ${page >= pageCount ? "disabled" : ""}>下一页</button>
+      `;
+      document.querySelectorAll("[data-ledger-page]").forEach(button =>
+        button.addEventListener("click", () => {
+          const target = Number(button.dataset.ledgerPage);
+          if (!Number.isInteger(target)) return;
+          state.ledgerPage = target;
+          renderLedger();
+          $("#ledgerPagination").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        })
+      );
+    }
+
+    async function restoreTask(taskId) {
+      try {
+        const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, { cache: "no-store" });
+        const task = await response.json();
+        if (!response.ok) throw new Error(task.error || "任务加载失败");
+        state.task = task;
+        state.scenario = task.scenario;
+        state.activeNav = defaultNavForTask(task);
+        state.verificationFilter = state.activeNav === "review" && task.verification?.report?.items?.some(
+          item => item.scope_authorized && itemStatus(item) !== "submitable"
+        ) ? "attention" : "all";
+        state.query = "";
+        state.verificationPage = 1;
+        state.finalSelection = null;
+        state.reviewDrafts.clear();
+        $("#customerName").value = task.customer_name;
+        $("#businessType").value = task.business_type;
+        $("#taskDescription").value = task.description || "";
+        $("#verificationMode").value = task.verification_mode || "offline";
+        $("#createTaskButton").disabled = true;
+        $("#taskCreateState").textContent = "任务已创建";
+        $("#taskCreateState").classList.add("done");
+        document.querySelectorAll(".scenario-card").forEach(card =>
+          card.classList.toggle("active", card.dataset.scenario === task.scenario)
+        );
+        renderFieldChecks();
+        render();
+        showToast("已恢复客户任务");
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    async function deleteTask(taskId) {
+      if (!window.confirm("确定删除该客户任务及本地材料吗？此操作不可撤销。")) return;
+      try {
+        const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || "任务删除失败");
+        }
+        state.ledgerTasks = state.ledgerTasks.filter(task => task.task_id !== taskId);
+        if (state.task?.task_id === taskId) {
+          state.task = null;
+          state.activeNav = "ledger";
+          state.reviewDrafts.clear();
+          resetTask("new_record", false);
+          state.activeNav = "ledger";
+        }
+        render();
+        showToast("任务已删除");
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    function selectScenario(scenario, force = false) {
+      if (state.task && !force) {
+        if (["draft", "ready_for_verification"].includes(state.task.status)) {
+          resetTask(scenario, false);
+          showToast("已切换业务场景，请重新创建任务");
+        } else {
+          showToast("任务已进入核验或写回阶段，不能切换业务场景");
+        }
+        return;
+      }
+      state.scenario = scenario;
+      document.querySelectorAll(".scenario-card").forEach(card =>
+        card.classList.toggle("active", card.dataset.scenario === scenario)
+      );
+      $("#businessType").value = SCENARIOS[scenario].type;
+      $("#archiveSection").classList.toggle(
+        "hidden",
+        !state.task || scenario !== "information_update"
+      );
+      renderFieldChecks();
+    }
+
+    function renderFieldChecks() {
+      const selected = new Set(
+        state.task?.authorized_fields?.length
+          ? state.task.authorized_fields
+          : SCENARIOS[state.scenario].fields
+      );
+      $("#fieldChecks").innerHTML = FIELDS.map(([key, label]) =>
+        `<label><input type="checkbox" value="${key}" ${selected.has(key) ? "checked" : ""}>${label}</label>`
+      ).join("");
+    }
+
+    function selectedFields() {
+      return [...document.querySelectorAll("#fieldChecks input:checked")].map(input => input.value);
+    }
+
+    async function createTask(payload = null) {
+      const body = payload || {
+        scenario: state.scenario,
+        customer_name: $("#customerName").value.trim(),
+        business_type: $("#businessType").value.trim(),
+        description: $("#taskDescription").value.trim(),
+        authorized_fields: selectedFields(),
+        verification_mode: $("#verificationMode").value
+      };
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await readJsonResponse(response, "创建任务失败");
+      if (!response.ok) throw new Error(data.error || "创建任务失败");
+      return data;
+    }
+
+    async function handleCreate() {
+      try {
+        state.task = await createTask();
+        state.activeNav = "intake";
+        state.reviewDrafts.clear();
+        $("#createTaskButton").disabled = true;
+        $("#taskCreateState").textContent = "任务已创建";
+        $("#taskCreateState").classList.add("done");
+        $("#materialsSection").classList.remove("hidden");
+        $("#archiveSection").classList.toggle("hidden", state.scenario !== "information_update");
+        render();
+        void loadLedger();
+        showToast("任务已创建，可以上传材料");
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    async function uploadMaterial(documentType, file) {
+      if (!state.task) return;
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch(`/api/tasks/${state.task.task_id}/materials/${documentType}`, {
+          method: "POST",
+          body: form
+        });
+        const data = await readJsonResponse(response, "上传失败");
+        if (!response.ok) {
+          showToast(data.error || "上传失败");
+          return;
+        }
+        state.task = data;
+        render();
+        state.reviewDrafts.clear();
+        showToast(`${file.name} 已上传`);
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    async function uploadArchive(file) {
+      if (!state.task) return;
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch(`/api/tasks/${state.task.task_id}/archive`, {
+          method: "POST",
+          body: form
+        });
+        const data = await readJsonResponse(response, "档案上传失败");
+        if (!response.ok) {
+          showToast(data.error || "档案上传失败");
+          return;
+        }
+        state.task = data;
+        render();
+        state.reviewDrafts.clear();
+        showToast(`既有档案已加载：${data.archive.source_format.toUpperCase()}，解析 ${data.archive.parsed_field_count} 个字段`);
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        $("#archiveInput").value = "";
+      }
+    }
+
+    async function readJsonResponse(response, fallbackMessage) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) return response.json();
+      throw new Error(`${fallbackMessage}（HTTP ${response.status}）`);
+    }
+
+    function renderUploads() {
+      $("#uploadList").innerHTML = MATERIAL_TYPES.map(([type, label]) => {
+        const material = state.task?.materials?.[type];
+        const examples = state.task?.scenario === "information_update"
+          ? (MATERIAL_EXAMPLES[type] || [])
+          : [];
+        const canRestoreStandard = !material
+          || String(material.original_name || "").includes("测试");
+        return `
+          <div class="upload-item" data-drop-type="${type}">
+            <div>
+              <div class="upload-name"><span class="doc-icon"></span>${label}</div>
+              <p class="upload-meta ${material ? "ok" : "missing"}">${material ? `${esc(material.original_name)} · ${Math.ceil(material.size_bytes / 1024)} KB` : "尚未上传"}</p>
+              ${examples.length ? `
+                <div class="material-examples">
+                  <span>场景示例</span>
+                  ${examples.map(example => {
+                    const alreadyMissing = example.variant === "missing_authorization" && !material;
+                    return `<button
+                      class="material-example-button"
+                      type="button"
+                      data-scenario-example="${example.variant}"
+                      data-example-type="${type}"
+                      data-example-label="${esc(example.label)}"
+                      title="${esc(example.file)}"
+                      ${alreadyMissing ? "disabled" : ""}
+                    >${alreadyMissing ? "授权文件缺失（当前）" : esc(example.label)}</button>`;
+                  }).join("")}
+                  ${canRestoreStandard ? `<button
+                    class="material-example-button"
+                    type="button"
+                    data-scenario-example="normal"
+                    data-example-type="${type}"
+                    data-example-label="标准材料"
+                  >恢复标准材料</button>` : ""}
+                </div>
+              ` : ""}
+            </div>
+            <div class="upload-actions">
+              ${material ? `<button class="secondary" type="button" data-preview-material="${type}">查看</button>` : ""}
+              <label class="secondary file-button">${material ? "替换文件" : "选择文件"}<input type="file" data-material-type="${type}"></label>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-material-type]").forEach(input =>
+        input.addEventListener("change", event => {
+          if (event.target.files[0]) uploadMaterial(event.target.dataset.materialType, event.target.files[0]);
+        })
+      );
+      document.querySelectorAll("[data-preview-material]").forEach(button =>
+        button.addEventListener("click", () => openMaterialPreview(button.dataset.previewMaterial))
+      );
+      document.querySelectorAll("[data-scenario-example]").forEach(button =>
+        button.addEventListener("click", () => useScenarioExample(button))
+      );
+      document.querySelectorAll(".upload-item").forEach(item => {
+        item.addEventListener("dragover", event => { event.preventDefault(); item.classList.add("dragging"); });
+        item.addEventListener("dragleave", () => item.classList.remove("dragging"));
+        item.addEventListener("drop", event => {
+          event.preventDefault();
+          item.classList.remove("dragging");
+          if (event.dataTransfer.files[0]) uploadMaterial(item.dataset.dropType, event.dataTransfer.files[0]);
+        });
+      });
+    }
+
+    async function useScenarioExample(button) {
+      if (!state.task) return;
+      const documentType = button.dataset.exampleType;
+      const variant = button.dataset.scenarioExample;
+      const exampleLabel = button.dataset.exampleLabel;
+      button.disabled = true;
+      button.textContent = "正在切换...";
+      try {
+        const response = await fetch(
+          `/api/tasks/${state.task.task_id}/materials/${documentType}/example`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ variant })
+          }
+        );
+        const data = await readJsonResponse(response, "场景示例加载失败");
+        if (!response.ok) throw new Error(data.error || "场景示例加载失败");
+        state.task = data;
+        state.reviewDrafts.clear();
+        state.finalSelection = null;
+        state.verificationFilter = "all";
+        state.verificationPage = 1;
+        renderFieldChecks();
+        render();
+        void loadLedger();
+        showToast(`已载入场景示例：${exampleLabel}`);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = exampleLabel;
+        showToast(error.message);
+      }
+    }
+
+    async function openMaterialPreview(documentType) {
+      if (!state.task) return;
+      const backdrop = $("#materialPreviewBackdrop");
+      const body = $("#materialPreviewBody");
+      setText("materialPreviewTitle", DOCUMENT_NAMES[documentType] || "客户材料预览");
+      setText("materialPreviewMeta", "正在加载材料内容…");
+      body.innerHTML = '<div class="empty-results">正在读取材料…</div>';
+      backdrop.classList.remove("hidden");
+      try {
+        const response = await fetch(
+          `/api/tasks/${state.task.task_id}/materials/${documentType}/preview`,
+          { cache: "no-store" }
+        );
+        const data = await readJsonResponse(response, "材料无法预览");
+        if (!response.ok) throw new Error(data.error || "材料无法预览");
+        showPreviewData(data);
+      } catch (error) {
+        body.innerHTML = `<div class="empty-results">${esc(error.message)}</div>`;
+      }
+    }
+
+    async function openArchivePreview() {
+      if (!state.task?.archive) return;
+      const backdrop = $("#materialPreviewBackdrop");
+      const body = $("#materialPreviewBody");
+      setText("materialPreviewTitle", "既有客户档案");
+      setText("materialPreviewMeta", "正在加载档案内容…");
+      body.innerHTML = '<div class="empty-results">正在读取档案…</div>';
+      backdrop.classList.remove("hidden");
+      try {
+        const response = await fetch(
+          `/api/tasks/${state.task.task_id}/archive/preview`,
+          { cache: "no-store" }
+        );
+        const data = await readJsonResponse(response, "既有档案无法预览");
+        if (!response.ok) throw new Error(data.error || "既有档案无法预览");
+        showPreviewData(data);
+      } catch (error) {
+        body.innerHTML = `<div class="empty-results">${esc(error.message)}</div>`;
+      }
+    }
+
+    function showPreviewData(data) {
+      setText("materialPreviewMeta", `${data.original_name} · ${data.preview_kind.toUpperCase()}`);
+      const imagePreview = ["png", "jpg", "jpeg"].includes(data.preview_kind)
+        ? `<img src="${esc(data.file_url)}" alt="${esc(data.original_name)}">`
+        : `<pre class="preview-text">${esc(data.text)}</pre>`;
+      const note = ["png", "jpg", "jpeg"].includes(data.preview_kind)
+        ? "图片材料当前不做OCR，展示的是上传原件；相关字段需要客户经理人工阅读或补证。"
+        : "以下内容来自可读取的文字层；扫描PDF若没有文字层，将无法自动解析。";
+      $("#materialPreviewBody").innerHTML = `
+        <p class="preview-note">${esc(note)}</p>
+        ${imagePreview}
+        <div class="preview-actions">
+          <a class="secondary" href="${esc(data.file_url)}" target="_blank" rel="noopener">打开原文件</a>
+        </div>
+      `;
+    }
+
+    function closeMaterialPreview() {
+      $("#materialPreviewBackdrop").classList.add("hidden");
+    }
+
+    function updateCheck(id, done, failed = false) {
+      const row = $(id);
+      row.classList.toggle("done", done);
+      row.classList.toggle("fail", failed && !done);
+      row.querySelector(".check-dot").textContent = done ? "✓" : "!";
+    }
+
+    function resetCheck(id, number) {
+      const row = $(id);
+      row.classList.remove("done", "fail");
+      row.querySelector(".check-dot").textContent = String(number);
+    }
+
+    function render() {
+      renderNavigation();
+      renderWorkspace();
+      renderLedger();
+      if (!state.task) return;
+      const task = state.task;
+      const materialsPresent = MATERIAL_TYPES.every(([type]) => task.materials?.[type]);
+      const archiveRequired = task.scenario === "information_update";
+      const archivePresent = Boolean(task.archive);
+      const ready = task.readiness?.ready;
+      const queued = task.status === "ready_for_verification";
+      const verifying = task.status === "verifying";
+      const completed = task.status === "verification_completed";
+      const finalizing = task.status === "finalizing";
+      const simulationComplete = task.status === "simulation_completed";
+      const contextLocked = verifying || completed || finalizing || simulationComplete;
+      $("#customerName").disabled = contextLocked;
+      $("#businessType").disabled = contextLocked;
+      $("#taskDescription").disabled = contextLocked;
+      $("#verificationMode").disabled = verifying || completed || finalizing || simulationComplete;
+      $("#taskId").textContent = task.customer_name;
+      setText(
+        "readinessTitle",
+        simulationComplete ? "模拟写回与回读完成" : finalizing ? "正在执行最终确认" : completed ? "核验结果已生成" : verifying ? "正在执行核验" : queued ? "等待第二阶段执行" : ready ? "可以开始核验" : "材料准备中"
+      );
+      setText(
+        "readinessHint",
+        simulationComplete ? "变更集已写入模拟档案，保存后回读逐字段一致。" : finalizing ? "系统正在检查授权范围、档案版本和幂等键。" : completed ? "逐字段结果和原文证据已生成，请完成客户经理复核。" : verifying ? "系统正在提取字段、执行规则并进行核查。" : queued ? "材料检查已完成，任务已进入待核验队列。" : ready ? "任务信息完整，材料清单已通过检查。" : "系统正在检查材料和任务范围是否完整。"
+      );
+      updateCheck("#checkTask", true);
+      updateCheck("#checkMaterials", materialsPresent, !materialsPresent);
+      updateCheck("#checkArchive", archivePresent || !archiveRequired, archiveRequired && !archivePresent);
+      setText("archiveCheckLabel", archiveRequired ? "既有档案已加载" : "既有档案无需加载");
+      updateCheck("#checkAuthorization", (task.authorized_fields || []).length > 0);
+      $("#startVerificationButton").disabled = !ready || queued || verifying || completed || finalizing || simulationComplete;
+      $("#startVerificationButton").textContent = simulationComplete ? "任务已完成并冻结" : finalizing ? "正在最终确认..." : completed ? "核验结果已生成" : verifying ? "正在核验..." : queued ? "等待核验执行" : "开始核验";
+      const archiveFormat = task.archive?.source_format?.toUpperCase();
+      const archiveFields = task.archive?.parsed_field_count;
+      $("#archiveMeta").textContent = archivePresent
+        ? `${task.archive.original_name} · ${archiveFormat || "档案"} · 已解析 ${archiveFields ?? "—"} 个字段 · ${Math.ceil(task.archive.size_bytes / 1024)} KB`
+        : "尚未上传";
+      $("#archiveMeta").className = `upload-meta ${archivePresent ? "ok" : "missing"}`;
+      $("#archivePreviewButton").classList.toggle("hidden", !archivePresent);
+      renderUploads();
+      if (simulationComplete) {
+        $("#phaseNotice").className = "notice success";
+        $("#phaseNotice").textContent = "最终确认完成：模拟写回成功，保存后回读一致，原始档案未被修改。";
+        $("#progressTimeline").classList.add("visible");
+        setTimeline(4, -1);
+      } else if (finalizing) {
+        $("#phaseNotice").className = "notice";
+        $("#phaseNotice").textContent = "正在校验最终变更集并执行模拟写入。";
+        $("#progressTimeline").classList.add("visible");
+        setTimeline(3, 3);
+      } else if (completed) {
+        $("#phaseNotice").className = "notice success";
+        $("#phaseNotice").textContent = "字段核验完成。请复核字段，并在下方确认最终变更集。";
+        $("#progressTimeline").classList.add("visible");
+        setTimeline(3, 3);
+      }
+      renderVerification();
+      renderFinalization();
+    }
+
+    async function handleStart() {
+      if (!state.task) return;
+      const button = $("#startVerificationButton");
+      button.disabled = true;
+      button.textContent = "正在准备...";
+      $("#customerName").disabled = true;
+      $("#businessType").disabled = true;
+      $("#taskDescription").disabled = true;
+      $("#phaseNotice").className = "notice";
+      $("#phaseNotice").textContent = "正在检查材料清单与授权范围。";
+      $("#progressTimeline").classList.add("visible");
+      setTimeline(1, 1);
+      state.activeNav = "verify";
+      renderNavigation();
+      renderWorkspace();
+      try {
+        await syncTaskContext();
+        const startResponse = await fetch(`/api/tasks/${state.task.task_id}/start`, { method: "POST" });
+        const started = await startResponse.json();
+        if (!startResponse.ok) throw new Error(started.error || "暂时无法开始核验");
+        state.task = started;
+        button.textContent = "正在核验...";
+        $("#phaseNotice").textContent = "正在提取字段并执行规则与风险路由核验。";
+        const mode = $("#verificationMode").value;
+        const timelineRows = document.querySelectorAll("#progressTimeline .timeline-row");
+        if (timelineRows[2]) {
+          timelineRows[2].textContent = mode === "offline"
+            ? "执行规则核查与原文交叉扫描"
+            : mode === "dual"
+              ? "执行提取与双智能体独立核查"
+              : "执行提取、规则与风险路由核查";
+        }
+        setTimeline(2, 2);
+        const response = await fetch(`/api/tasks/${state.task.task_id}/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "核验执行失败");
+        state.task = data;
+        state.activeNav = "review";
+        state.verificationFilter = data.verification.report.items.some(item =>
+          item.scope_authorized && item.status !== "submitable"
+        ) ? "attention" : "all";
+        state.verificationPage = 1;
+        state.finalSelection = null;
+        state.reviewDrafts.clear();
+        render();
+        void loadLedger();
+        $("#verificationSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast("字段核验完成");
+      } catch (error) {
+        try {
+          const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
+          if (response.ok) state.task = await response.json();
+        } catch {}
+        if (state.task) render();
+        $("#phaseNotice").className = "notice error";
+        $("#phaseNotice").textContent = error.message;
+        showToast(error.message);
+      }
+    }
+
+    async function syncTaskContext() {
+      if (!state.task) return;
+      const response = await fetch(`/api/tasks/${state.task.task_id}/context`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: $("#customerName").value.trim(),
+          business_type: $("#businessType").value.trim(),
+          description: $("#taskDescription").value.trim(),
+          authorized_fields: selectedFields()
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "任务信息保存失败");
+      state.task = data;
+    }
+
+    function setTimeline(doneCount, activeIndex = -1) {
+      document.querySelectorAll("#progressTimeline .timeline-row").forEach((row, index) => {
+        row.classList.toggle("done", index < doneCount);
+        row.classList.toggle("active", index === activeIndex);
+      });
+    }
+
+    function itemStatus(item) {
+      return state.task?.verification?.field_reviews?.[item.field]?.status || item.status;
+    }
+
+    function statusBadge(status) {
+      const meta = STATUS[status] || { label: status, icon: "·" };
+      return `<span class="status-badge ${esc(status)}">${meta.icon} ${esc(meta.label)}</span>`;
+    }
+
+    function renderVerification() {
+      const verification = state.task?.verification;
+      if (!["verify", "review"].includes(state.activeNav)) return;
+      $("#verificationActionbar").classList.toggle(
+        "hidden",
+        state.activeNav !== "review" || !verification
+      );
+      $("#reviewActionGroup").classList.toggle(
+        "hidden",
+        state.activeNav !== "review" || !verification
+      );
+      if (!verification) {
+        setText("verificationTitle", "尚无可展示的核验结果");
+        setText("verificationMeta", "完成资料受理后，点击“开始核验”生成结果。");
+        $("#verificationMetrics").innerHTML = "";
+        setText("scopeNote", "");
+        $("#verificationFilters").innerHTML = "";
+        $("#verificationPageBottom").innerHTML = "";
+        $("#verificationList").innerHTML = `<div class="empty-results">${state.task?.status === "verifying" ? "正在核验，请稍候。" : "当前尚未运行核验。"}</div>`;
+        return;
+      }
+      const report = verification.report;
+      const items = report.items || [];
+      const scoped = items.filter(item => item.scope_authorized);
+      const excluded = items.length - scoped.length;
+      const counts = { submitable: 0, needs_confirmation: 0, needs_evidence: 0, prohibited: 0 };
+      scoped.forEach(item => { counts[itemStatus(item)] += 1; });
+
+      const routing = report.routing?.triggered
+        ? `风险路由已触发 · ${report.routing.risk_level}`
+        : "风险路由未触发";
+      setText("verificationTitle", `${items.length} 项字段核验结果`);
+      setText(
+        "verificationMeta",
+        `${verification.mode_label} · 模型 ${report.model} · ${report.runtime_seconds} 秒 · ¥${report.estimated_cost_cny.toFixed(6)} · ${routing}`
+      );
+      $("#verificationMetrics").innerHTML = [
+        ["submitable", counts.submitable, "可提交"],
+        ["confirmation", counts.needs_confirmation, "需确认"],
+        ["evidence", counts.needs_evidence, "需补证"],
+        ["prohibited", counts.prohibited, "禁止写入"]
+      ].map(([kind, count, label]) =>
+        `<div class="metric-card ${kind}"><strong>${count}</strong><span>${label}</span></div>`
+      ).join("");
+      setText(
+        "scopeNote",
+        excluded
+          ? `本次任务授权处理 ${scoped.length} 个字段；另有 ${excluded} 个字段仅查看，不能修改或写入。`
+          : `本次任务授权处理全部 ${scoped.length} 个字段。`
+      );
+
+      const filters = [
+        ["all", "全部", items.length],
+        ["attention", "仅需处理", scoped.filter(item => itemStatus(item) !== "submitable").length],
+        ["submitable", "可提交", counts.submitable],
+        ["needs_confirmation", "需确认", counts.needs_confirmation],
+        ["needs_evidence", "需补证", counts.needs_evidence],
+        ["prohibited", "禁止写入", counts.prohibited]
+      ];
+      $("#verificationFilters").innerHTML = filters.map(([key, label, count]) =>
+        `<button class="filter-chip ${state.verificationFilter === key ? "active" : ""}" data-filter="${key}">${label} <b>${count}</b></button>`
+      ).join("");
+      document.querySelectorAll("[data-filter]").forEach(button =>
+        button.addEventListener("click", () => {
+          state.verificationFilter = button.dataset.filter;
+          state.verificationPage = 1;
+          renderVerification();
+        })
+      );
+      renderVerificationList();
+    }
+
+    function renderVerificationList() {
+      const items = state.task?.verification?.report?.items || [];
+      const reviews = state.task?.verification?.field_reviews || {};
+      const reviewLocked = ["finalizing", "simulation_completed"].includes(state.task?.status);
+      const reviewMode = state.activeNav === "review" && !reviewLocked;
+      const query = state.query.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        const status = itemStatus(item);
+        const filterMatch = state.verificationFilter === "all"
+          || (state.verificationFilter === "attention" && item.scope_authorized && status !== "submitable")
+          || (state.verificationFilter === status && item.scope_authorized);
+        const haystack = `${item.label} ${item.field} ${item.suggested_value ?? ""} ${item.archive_value ?? ""} ${item.reason}`.toLowerCase();
+        return filterMatch && (!query || haystack.includes(query));
+      });
+      const pageCount = Math.max(1, Math.ceil(filtered.length / state.verificationPageSize));
+      state.verificationPage = Math.min(Math.max(state.verificationPage, 1), pageCount);
+      const start = (state.verificationPage - 1) * state.verificationPageSize;
+      const pageItems = filtered.slice(start, start + state.verificationPageSize);
+      renderVerificationPagination(state.verificationPage, pageCount, filtered.length, start, pageItems.length);
+      if (!filtered.length) {
+        $("#verificationList").innerHTML = '<div class="empty-results">当前筛选条件下没有字段。</div>';
+        if (reviewMode) updateReviewSaveState();
+        return;
+      }
+      $("#verificationList").innerHTML = pageItems.map(item => {
+        const review = reviews[item.field];
+        const draft = state.reviewDrafts.get(item.field);
+        const status = itemStatus(item);
+        const systemManaged = Boolean(item.system_managed) || item.field === "archive_version";
+        const source = item.source
+          ? `${item.source.document_id === "archive" ? "既有档案" : (DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${item.source.page ?? "—"} 页`
+          : "未定位到原文来源";
+        const quote = item.source?.quote || "核验结果未返回可定位的原文片段。";
+        const currentValue = draft?.value ?? review?.value ?? item.suggested_value;
+        const currentDecision = draft?.decision ?? review?.decision ?? "accept";
+        const currentNote = draft?.note ?? review?.note ?? "";
+        return `
+          <article class="result-field ${esc(status)} ${draft ? "has-draft" : ""}" data-review-card="${esc(item.field)}" data-auto-value="${esc(item.suggested_value)}" ${draft ? 'data-dirty="true"' : ""}>
+            <div class="result-top">
+              <div class="result-title"><strong>${esc(item.label)}</strong><small>${esc(item.field)}</small></div>
+              <div class="result-reason">${esc(item.reason)}<br>${esc(item.action)}</div>
+              <div class="result-badges">
+                ${statusBadge(status)}
+                ${systemManaged ? '<span class="scope-badge">系统字段 · 自动维护</span>' : item.scope_authorized ? "" : '<span class="scope-badge">范围外 · 仅查看</span>'}
+              </div>
+            </div>
+            <div class="result-body">
+              <div class="value-panel">
+                <div class="value-grid">
+                  <div><label>自动拟提交值</label><strong>${esc(item.suggested_value)}</strong></div>
+                  <div><label>既有档案</label><strong>${esc(item.archive_value)}</strong></div>
+                </div>
+                <label class="evidence-title" for="value-${esc(item.field)}">客户经理采用值</label>
+                <input class="review-value" id="value-${esc(item.field)}" value="${esc(currentValue)}" ${item.scope_authorized && reviewMode && !systemManaged ? "" : "disabled"}>
+              </div>
+              <div class="evidence-panel">
+                <div class="evidence-title">${esc(source)}</div>
+                <blockquote class="evidence-quote">“${esc(quote)}”</blockquote>
+              </div>
+            </div>
+            ${item.scope_authorized && reviewMode && !systemManaged ? `
+              <div class="review-panel">
+                <div class="review-row">
+                  <select data-review-decision>
+                    <option value="accept" ${currentDecision === "accept" ? "selected" : ""}>确认自动结果</option>
+                    <option value="modify" ${currentDecision === "modify" ? "selected" : ""}>采用我的修改</option>
+                    <option value="need_evidence" ${currentDecision === "need_evidence" ? "selected" : ""}>要求补证</option>
+                    <option value="reject" ${currentDecision === "reject" ? "selected" : ""}>拒绝写入</option>
+                    <option value="reset" ${currentDecision === "reset" ? "selected" : ""}>恢复自动结果</option>
+                  </select>
+                  <textarea data-review-note placeholder="修改、补证或拒绝时填写原因和依据">${esc(currentNote)}</textarea>
+                </div>
+                ${review ? `<div class="review-history">已记录：${esc(STATUS[review.status]?.label || review.status)}${review.note ? ` · ${esc(review.note)}` : ""}</div>` : ""}
+                ${draft ? '<div class="review-history">本页存在尚未保存的复核修改。</div>' : ""}
+              </div>
+            ` : systemManaged ? `
+              <div class="review-panel"><div class="review-history">该字段由系统在写回时自动维护，不进入客户经理最终变更集。</div></div>
+            ` : reviewLocked && item.scope_authorized ? `
+              <div class="review-panel"><div class="review-history">最终变更集已冻结，字段处理结果不可再修改。</div></div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-review-card]").forEach(card => {
+        const decision = card.querySelector("[data-review-decision]");
+        const value = card.querySelector(".review-value");
+        const note = card.querySelector("[data-review-note]");
+        if (!decision || !value || !note) return;
+        decision.addEventListener("change", () => captureReviewDraft(card));
+        note.addEventListener("input", () => captureReviewDraft(card));
+        value.addEventListener("input", () => {
+          if (decision.value === "accept" && value.value !== card.dataset.autoValue) {
+            decision.value = "modify";
+          }
+          captureReviewDraft(card);
+        });
+      });
+      if (reviewMode) updateReviewSaveState();
+    }
+
+    function renderVerificationPagination(page, pageCount, total, start, pageSize) {
+      const end = total ? start + pageSize : 0;
+      const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+        .map(number => `<button class="page-button ${number === page ? "active" : ""}" data-page-target="${number}">${number}</button>`)
+        .join("");
+      const html = `
+        <span>第 ${page}/${pageCount} 页 · 显示 ${end ? start + 1 : 0}-${end}/${total}</span>
+        <button class="page-button" data-page-target="${page - 1}" ${page <= 1 ? "disabled" : ""}>上一页</button>
+        ${pages}
+        <button class="page-button" data-page-target="${page + 1}" ${page >= pageCount ? "disabled" : ""}>下一页</button>
+      `;
+      $("#verificationPageBottom").innerHTML = html;
+      document.querySelectorAll("[data-page-target]").forEach(button =>
+        button.addEventListener("click", () => {
+          const target = Number(button.dataset.pageTarget);
+          if (!Number.isInteger(target)) return;
+          state.verificationPage = target;
+          renderVerificationList();
+          $("#verificationSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        })
+      );
+    }
+
+    function captureReviewDraft(card) {
+      const field = card.dataset.reviewCard;
+      const decision = card.querySelector("[data-review-decision]")?.value || "accept";
+      const value = card.querySelector(".review-value")?.value ?? "";
+      const note = card.querySelector("[data-review-note]")?.value ?? "";
+      state.reviewDrafts.set(field, { decision, value, note });
+      card.dataset.dirty = "true";
+      card.classList.add("has-draft");
+      updateReviewSaveState();
+    }
+
+    function updateReviewSaveState() {
+      const count = state.reviewDrafts.size;
+      $("#reviewDirtyState").textContent = count
+        ? `有 ${count} 项修改尚未保存`
+        : "暂无未保存修改";
+      $("#saveReviewPageButton").disabled = count === 0;
+      $("#saveReviewPageButton").textContent = count ? `保存复核（${count}）` : "保存复核";
+    }
+
+    async function saveReviewDrafts() {
+      if (!state.reviewDrafts.size) {
+        showToast("当前没有需要保存的复核修改");
+        return;
+      }
+      const button = $("#saveReviewPageButton");
+      button.disabled = true;
+      button.textContent = "保存中...";
+      try {
+        for (const [field, draft] of [...state.reviewDrafts.entries()]) {
+          const response = await fetch(`/api/tasks/${state.task.task_id}/fields/${encodeURIComponent(field)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(draft)
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "处理结果保存失败");
+          state.task = data;
+          state.reviewDrafts.delete(field);
+        }
+        render();
+        void loadLedger();
+        showToast("当前复核修改已保存");
+      } catch (error) {
+        try {
+          const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
+          if (response.ok) state.task = await response.json();
+        } catch {}
+        render();
+        showToast(error.message);
+      }
+    }
+
+    function finalizationCandidates() {
+      const items = state.task?.verification?.report?.items || [];
+      const reviews = state.task?.verification?.field_reviews || {};
+      return items
+        .filter(item => item.scope_authorized
+          && !item.system_managed
+          && item.field !== "archive_version"
+          && item.source
+          && ["submitable", "needs_confirmation"].includes(itemStatus(item))
+          && String(reviews[item.field]?.value ?? item.suggested_value ?? "").trim() !== "")
+        .map(item => ({
+          item,
+          review: reviews[item.field],
+          status: itemStatus(item),
+          value: reviews[item.field]?.value ?? item.suggested_value
+        }));
+    }
+
+    function renderFinalization() {
+      const verification = state.task?.verification;
+      if (state.activeNav !== "confirm") return;
+      if (!verification) {
+        $("#finalizationFormArea").classList.remove("hidden");
+        $("#finalizationResult").classList.add("hidden");
+        $("#finalizationList").innerHTML = '<div class="empty-results">请先完成智能核验与人工复核。</div>';
+        return;
+      }
+      const simulationComplete = state.task.status === "simulation_completed";
+      $("#finalizationFormArea").classList.toggle("hidden", simulationComplete);
+      $("#finalizationResult").classList.toggle("hidden", !simulationComplete);
+      if (simulationComplete) {
+        renderFinalizationResult(state.task.final_confirmation);
+        return;
+      }
+
+      const candidates = finalizationCandidates();
+      const validFields = new Set(candidates.map(candidate => candidate.item.field));
+      if (state.finalSelection === null) {
+        state.finalSelection = new Set(validFields);
+      } else {
+        state.finalSelection = new Set(
+          [...state.finalSelection].filter(field => validFields.has(field))
+        );
+      }
+      $("#finalizationList").innerHTML = candidates.length
+        ? candidates.map(({ item, review, status, value }) => `
+            <label class="final-candidate">
+              <input type="checkbox" data-final-field="${esc(item.field)}" ${state.finalSelection.has(item.field) ? "checked" : ""} ${state.task.status === "finalizing" ? "disabled" : ""}>
+              <span>
+                <strong>${esc(item.label)}</strong>
+                <small>${esc(value)}${review?.note ? `<br>复核说明：${esc(review.note)}` : ""}</small>
+              </span>
+              ${statusBadge(status)}
+            </label>
+          `).join("")
+        : '<div class="empty-results">当前没有满足最终确认条件的字段，请先完成字段复核。</div>';
+      document.querySelectorAll("[data-final-field]").forEach(input =>
+        input.addEventListener("change", () => {
+          if (input.checked) state.finalSelection.add(input.dataset.finalField);
+          else state.finalSelection.delete(input.dataset.finalField);
+          updateFinalizationControls();
+        })
+      );
+      updateFinalizationControls();
+    }
+
+    function updateFinalizationControls() {
+      const candidates = finalizationCandidates();
+      const validFields = candidates.map(candidate => candidate.item.field);
+      const selectedCount = validFields.filter(field => state.finalSelection?.has(field)).length;
+      setText("finalizationSummary", `已选 ${selectedCount} / ${validFields.length} 个可确认字段`);
+      $("#selectAllFinal").textContent = selectedCount === validFields.length && validFields.length
+        ? "取消全选"
+        : "全选可确认字段";
+      const busy = state.task?.status === "finalizing";
+      $("#confirmedBy").disabled = busy;
+      $("#finalConfirmationNote").disabled = busy;
+      $("#selectAllFinal").disabled = busy;
+      $("#finalizeButton").disabled = busy || selectedCount === 0;
+      $("#finalizeButton").textContent = busy ? "正在写回并回读..." : "确认变更集并模拟写回";
+    }
+
+    async function handleFinalize() {
+      const fields = [...(state.finalSelection || [])];
+      if (!fields.length) {
+        showToast("请至少选择一个最终确认字段");
+        return;
+      }
+      const confirmedBy = $("#confirmedBy").value.trim();
+      const note = $("#finalConfirmationNote").value.trim();
+      if (!confirmedBy || !note) {
+        showToast("请填写最终确认人和确认说明");
+        return;
+      }
+      const button = $("#finalizeButton");
+      button.disabled = true;
+      button.textContent = "正在校验并回读...";
+      state.task.status = "finalizing";
+      setText("readinessTitle", "正在执行最终确认");
+      setText("readinessHint", "系统正在检查授权范围、档案版本和幂等键。");
+      setTimeline(3, 3);
+      renderFinalization();
+      try {
+        const response = await fetch(`/api/tasks/${state.task.task_id}/finalize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fields, confirmed_by: confirmedBy, note })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "最终确认失败");
+        state.task = data;
+        state.finalSelection = null;
+        state.reviewDrafts.clear();
+        render();
+        void loadLedger();
+        $("#finalizationSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast("模拟写回与保存后回读完成");
+      } catch (error) {
+        try {
+          const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
+          if (response.ok) state.task = await response.json();
+        } catch {}
+        render();
+        $("#phaseNotice").className = "notice error";
+        $("#phaseNotice").textContent = error.message;
+        showToast(error.message);
+      }
+    }
+
+    function renderFinalizationResult(finalization) {
+      const audit = finalization.audit;
+      const success = Boolean(audit.readback_verified);
+      const fields = finalization.fields || [];
+      const updatedNames = (audit.updated_fields || []).map(field =>
+        fields.find(item => item.field === field)?.label || field
+      );
+      $("#finalizationResult").innerHTML = `
+        <div class="audit-hero ${success ? "" : "failed"}">
+          <small>Controlled simulation audit</small>
+          <h3>${success ? "保存后回读一致" : "回读校验未通过"}</h3>
+          <p>${esc(audit.note)}</p>
+        </div>
+        <div class="audit-metrics">
+          <div class="audit-metric"><strong>${esc(audit.previous_version)} → ${esc(audit.committed_version || "未提交")}</strong><span>档案版本</span></div>
+          <div class="audit-metric"><strong>${esc(updatedNames.length)}</strong><span>回读一致字段</span></div>
+          <div class="audit-metric"><strong>${success ? "通过" : "失败"}</strong><span>回读结果</span></div>
+          <div class="audit-metric"><strong>否</strong><span>真实银行写回</span></div>
+        </div>
+        <div class="audit-checks">
+          <span class="audit-check">✓ 授权范围检查</span>
+          <span class="audit-check">✓ 档案版本检查</span>
+          <span class="audit-check">✓ 幂等键已生成</span>
+          <span class="audit-check">${success ? "✓" : "×"} 保存后回读</span>
+        </div>
+        <div class="audit-meta">
+          <span>更新字段：${esc(updatedNames.join("、") || "—")}</span>
+          <span>确认人：${esc(finalization.confirmed_by)} · ${esc(new Date(finalization.confirmed_at).toLocaleString("zh-CN"))}</span>
+          <span>确认说明：${esc(finalization.note)}</span>
+          <span>提交编号</span><code>${esc(audit.commit_id)}</code>
+          <span>幂等键</span><code>${esc(audit.idempotency_key)}</code>
+          <span>写回前 SHA-256</span><code>${esc(audit.before_sha256)}</code>
+          <span>写回后 SHA-256</span><code>${esc(audit.after_sha256 || "—")}</code>
+          <span>模拟文件：${esc(finalization.commit_path)}</span>
+        </div>
+        <div class="audit-fields">
+          ${fields.map(field => `
+            <div class="audit-field">
+              <strong>${esc(field.label)}</strong>
+              <span>旧值：${esc(field.archive_value)}</span>
+              <span>新值：${esc(field.value)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="audit-actions">
+          <button class="secondary" id="downloadAuditButton">导出审计 JSON</button>
+        </div>
+      `;
+      $("#downloadAuditButton").addEventListener("click", () => {
+        const blob = new Blob(
+          [JSON.stringify(state.task.final_confirmation, null, 2)],
+          { type: "application/json" }
+        );
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${state.task.task_id}-audit.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+    }
+
+    async function configureModes() {
+      try {
+        const response = await fetch("/api/health", { cache: "no-store" });
+        const data = await response.json();
+        const enabled = Boolean(data.model_configured);
+        [...$("#verificationMode").options].forEach(option => {
+          if (option.value !== "offline") option.disabled = !enabled;
+        });
+        $("#modeHint").textContent = enabled
+          ? "DeepSeek 已配置，可选择风险路由、双智能体或单模型模式。"
+          : "后端未配置 DeepSeek API 密钥，当前使用本地规则演示；页面不会接触或暴露密钥。";
+      } catch {
+        [...$("#verificationMode").options].forEach(option => {
+          if (option.value !== "offline") option.disabled = true;
+        });
+        $("#modeHint").textContent = "无法确认模型配置，当前使用本地规则演示。";
+      }
+    }
+
+    async function loadDemo(scenario, variant = "normal") {
+      try {
+        const response = await fetch("/api/demo-task", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario, variant })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "示例任务创建失败");
+        state.task = null;
+        state.activeNav = "intake";
+        state.reviewDrafts.clear();
+        selectScenario(scenario);
+        state.task = data;
+        $("#customerName").value = data.customer_name;
+        $("#businessType").value = data.business_type;
+        $("#taskDescription").value = data.description;
+        $("#verificationMode").value = data.verification_mode || "offline";
+        $("#createTaskButton").disabled = true;
+        $("#materialsSection").classList.remove("hidden");
+        $("#archiveSection").classList.toggle("hidden", scenario !== "information_update");
+        state.verificationFilter = "all";
+        state.query = "";
+        state.verificationPage = 1;
+        state.finalSelection = null;
+        $("#fieldSearch").value = "";
+        $("#finalConfirmationNote").value = "";
+        $("#finalizationResult").classList.add("hidden");
+        renderFieldChecks();
+        render();
+        void loadLedger();
+        showToast("演示任务已载入");
+        return true;
+      } catch (error) {
+        showToast(error.message);
+        return false;
+      }
+    }
+
+    function resetTask(scenario = "new_record", reconfigureModes = true) {
+      state.task = null;
+      state.activeNav = "intake";
+      state.reviewDrafts.clear();
+      closeMaterialPreview();
+      document.querySelectorAll("input, textarea, select").forEach(input => {
+        if (input.type !== "checkbox") input.disabled = false;
+        if (input.type === "file") input.value = "";
+      });
+      $("#customerName").value = "";
+      $("#businessType").value = "新客户建档";
+      $("#taskDescription").value = "";
+      $("#verificationMode").value = "offline";
+      $("#createTaskButton").disabled = false;
+      $("#materialsSection").classList.add("hidden");
+      $("#archiveSection").classList.add("hidden");
+      $("#verificationSection").classList.add("hidden");
+      $("#finalizationSection").classList.add("hidden");
+      $("#finalizationFormArea").classList.remove("hidden");
+      $("#finalizationResult").classList.add("hidden");
+      $("#progressTimeline").classList.remove("visible");
+      $("#phaseNotice").className = "notice";
+      $("#phaseNotice").textContent = "材料检查通过后可执行字段核验；最终确认后仅在本地模拟写回与回读。";
+      resetCheck("#checkTask", 1);
+      resetCheck("#checkMaterials", 2);
+      resetCheck("#checkArchive", 3);
+      resetCheck("#checkAuthorization", 4);
+      setText("archiveCheckLabel", "既有档案已加载");
+      setText("readinessTitle", "等待创建任务");
+      setText("readinessHint", "完成任务信息后，上传四类材料即可进入核验准备状态。");
+      $("#taskId").textContent = "尚未选择客户";
+      $("#startVerificationButton").disabled = true;
+      $("#startVerificationButton").textContent = "开始核验";
+      state.verificationFilter = "all";
+      state.query = "";
+      state.verificationPage = 1;
+      state.finalSelection = null;
+      $("#fieldSearch").value = "";
+      $("#confirmedBy").value = "客户经理（本机演示）";
+      $("#finalConfirmationNote").value = "";
+      selectScenario(scenario, true);
+      if (reconfigureModes) configureModes();
+      renderNavigation();
+      renderWorkspace();
+    }
+
+    function setText(id, text) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = text;
+    }
+
+    document.querySelectorAll(".scenario-card").forEach(button =>
+      button.addEventListener("click", () => selectScenario(button.dataset.scenario))
+    );
+    document.querySelectorAll("[data-nav]").forEach(button =>
+      button.addEventListener("click", () => navigateTo(button.dataset.nav))
+    );
+    $("#newTaskButton").addEventListener("click", () => resetTask());
+    $("#createTaskButton").addEventListener("click", handleCreate);
+    $("#startVerificationButton").addEventListener("click", handleStart);
+    $("#archiveInput").addEventListener("change", event => {
+      if (event.target.files[0]) uploadArchive(event.target.files[0]);
+    });
+    $("#archivePreviewButton").addEventListener("click", openArchivePreview);
+    $("#archiveDrop").addEventListener("dragover", event => { event.preventDefault(); $("#archiveDrop").classList.add("dragging"); });
+    $("#archiveDrop").addEventListener("dragleave", () => $("#archiveDrop").classList.remove("dragging"));
+    $("#archiveDrop").addEventListener("drop", event => {
+      event.preventDefault();
+      $("#archiveDrop").classList.remove("dragging");
+      if (event.dataTransfer.files[0]) uploadArchive(event.dataTransfer.files[0]);
+    });
+    $("#demoNew").addEventListener("click", () => loadDemo("new_record"));
+    $("#demoUpdate").addEventListener("click", () => loadDemo("information_update"));
+    $("#resetTaskButton").addEventListener("click", () => resetTask());
+    $("#fieldSearch").addEventListener("input", event => {
+      state.query = event.target.value;
+      state.verificationPage = 1;
+      if (state.task?.verification) renderVerificationList();
+    });
+    $("#toggleReviewHelp").addEventListener("click", () => {
+      showToast("修改、补证或拒绝写入时必须填写处理说明；“范围外”字段只能查看。");
+    });
+    $("#selectAllFinal").addEventListener("click", () => {
+      const fields = finalizationCandidates().map(candidate => candidate.item.field);
+      const allSelected = fields.length
+        && fields.every(field => state.finalSelection?.has(field));
+      state.finalSelection = new Set(allSelected ? [] : fields);
+      renderFinalization();
+    });
+    $("#finalizeButton").addEventListener("click", handleFinalize);
+    $("#saveReviewPageButton").addEventListener("click", saveReviewDrafts);
+    $("#ledgerSearch").addEventListener("input", event => {
+      state.ledgerQuery = event.target.value;
+      state.ledgerPage = 1;
+      renderLedger();
+    });
+    $("#ledgerFilter").addEventListener("change", event => {
+      state.ledgerFilter = event.target.value;
+      state.ledgerPage = 1;
+      renderLedger();
+    });
+    $("#materialPreviewClose").addEventListener("click", closeMaterialPreview);
+    $("#materialPreviewBackdrop").addEventListener("click", event => {
+      if (event.target === $("#materialPreviewBackdrop")) closeMaterialPreview();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMaterialPreview();
+    });
+    let ledgerResizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(ledgerResizeTimer);
+      ledgerResizeTimer = setTimeout(() => {
+        const pageSize = ledgerPageSizeForViewport();
+        if (pageSize !== state.ledgerPageSize) {
+          state.ledgerPageSize = pageSize;
+          state.ledgerPage = 1;
+          renderLedger();
+        }
+      }, 120);
+    });
+    renderFieldChecks();
+    render();
+    loadLedger();
+    configureModes();
+  </script>
+</body>
+</html>

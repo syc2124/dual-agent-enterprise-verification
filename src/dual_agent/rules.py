@@ -221,6 +221,8 @@ def evaluate_rules(extraction: ExtractionResult, manifest: CaseManifest,
         FieldKey.BANK_ACCOUNT,
         FieldKey.REVENUE,
     ):
+        if not archive_values:
+            continue
         extracted = extraction.fields.get(field)
         if not extracted or extracted.value in (None, ""):
             continue

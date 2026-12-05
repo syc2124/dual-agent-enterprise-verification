@@ -15,6 +15,7 @@ from .agents import (
 )
 from .case_io import load_archive, load_manifest, load_material_texts
 from .config import Settings
+from .domain import normalized_value
 from .llm import CostTracker, DeepSeekClient
 from .models import (
     CaseReport,
@@ -252,16 +253,37 @@ def merge_verification(
         model_item = model_by_field.get(field)
         model_status = model_item.status if model_item else VerificationStatus.SUBMITABLE
         final_status = _max_status(model_status, detected_status)
+        suggested = (
+            model_item.suggested_value
+            if model_item and model_item.suggested_value is not None
+            else extracted.value
+        )
+        archive_value = archive_values.get(field)
+        archive_differs = (
+            archive_value is not None
+            and normalized_value(suggested) != normalized_value(archive_value)
+        )
         reasons: list[str] = []
-        if model_item and model_item.reason:
+        if (
+            model_item
+            and model_item.reason
+            and not (
+                model_item.reason == "材料与档案一致，来源定位完整。"
+                and archive_differs
+            )
+        ):
             reasons.append(model_item.reason)
         for finding in field_findings:
             if finding.message not in reasons:
                 reasons.append(finding.message)
         if not reasons:
-            reasons.append("材料字段与既有档案一致，来源定位完整。")
+            if archive_value is None:
+                reasons.append("字段来源定位完整，且未触发确定性异常规则。")
+            elif archive_differs:
+                reasons.append("材料拟提交值与既有档案不同，且未触发确定性异常规则。")
+            else:
+                reasons.append("材料字段与既有档案一致，来源定位完整。")
 
-        suggested = model_item.suggested_value if model_item and model_item.suggested_value is not None else extracted.value
         action = model_item.action if model_item and model_item.action else _default_action(final_status)
         merged.append(
             VerificationItem(
