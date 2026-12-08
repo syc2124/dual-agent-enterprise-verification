@@ -93,6 +93,8 @@ def test_workbench_page_and_demo_task(tmp_path: Path) -> None:
     assert "Customer Data Verification Workbench" in html
     for label in ("Case Ledger", "Document Intake", "Smart Verification", "Manual Review", "Confirm &amp; Write Back"):
         assert label in html
+    for label in ("New Task", "New Record Demo", "Update Demo"):
+        assert label in html
     assert 'id="verificationPageBottom"' in html
     assert 'id="ledgerPagination"' in html
     assert 'id="saveReviewPageButton"' in html

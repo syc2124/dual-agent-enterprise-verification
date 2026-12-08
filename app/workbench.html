@@ -99,7 +99,8 @@
     .ledger-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
     .ledger-head h3 { margin: 3px 0 3px; font-size: 18px; }
     .ledger-head p { margin: 0; color: var(--muted); font-size: 10px; }
-    .ledger-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .ledger-actions { display: flex; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
+    .ledger-actions button { white-space: nowrap; padding: 8px 10px; font-size: 10px; }
     .ledger-actions select {
       border: 1px solid #b8cadd; border-radius: 10px; padding: 9px 10px;
       color: var(--navy); background: white; font-size: 11px; font-weight: 750;
@@ -497,8 +498,8 @@
             </div>
             <div class="ledger-actions">
               <button class="primary" id="newTaskButton">New Task</button>
-              <button class="secondary" id="demoNew">Load New-Record Demo</button>
-              <button class="secondary" id="demoUpdate">Load Update Demo</button>
+              <button class="secondary" id="demoNew">New Record Demo</button>
+              <button class="secondary" id="demoUpdate">Update Demo</button>
             </div>
           </div>
           <div class="ledger-toolbar">
