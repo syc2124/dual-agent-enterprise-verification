@@ -90,8 +90,8 @@ def test_workbench_page_and_demo_task(tmp_path: Path) -> None:
     page = client.get("/")
     assert page.status_code == 200
     html = page.get_data(as_text=True)
-    assert "客户经理资料核验工作台" in html
-    for label in ("业务台账", "资料受理", "智能核验", "人工复核", "确认回写"):
+    assert "Customer Data Verification Workbench" in html
+    for label in ("Case Ledger", "Document Intake", "Smart Verification", "Manual Review", "Confirm &amp; Write Back"):
         assert label in html
     assert 'id="verificationPageBottom"' in html
     assert 'id="ledgerPagination"' in html
@@ -104,13 +104,13 @@ def test_workbench_page_and_demo_task(tmp_path: Path) -> None:
     assert 'variant: "expired_premises"' in html
     assert 'variant: "quarterly_revenue"' in html
     assert 'variant: "missing_authorization"' in html
-    assert "地址冲突示例" in html
-    assert "证明过期示例" in html
-    assert "季度收入示例" in html
-    assert "缺少授权示例" in html
-    assert "企业客户资料变更申请书_地址冲突测试.pdf" in html
-    assert "经营场所证明_已过期测试.pdf" in html
-    assert "企业客户资料变更申请书_季度收入测试.pdf" in html
+    assert "Address Conflict Example" in html
+    assert "Expired Premises Example" in html
+    assert "Quarterly Revenue Example" in html
+    assert "Missing Authorization Example" in html
+    assert "Change application - address conflict test" in html
+    assert "Premises proof - expired test" in html
+    assert "Change application - quarterly revenue test" in html
 
     created = client.post("/api/demo-task", json={"scenario": "information_update"})
     assert created.status_code == 201

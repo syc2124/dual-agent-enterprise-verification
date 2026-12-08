@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>工e智录 · 核验工作台</title>
+  <title>eCase Verify · Verification Report</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -537,8 +537,8 @@
       .field-row td { padding: 2px 0; border: 0; }
       .field-row td:first-child { padding-right: 92px; }
       .field-row td:nth-child(4) { position: absolute; top: 11px; right: 12px; width: auto; }
-      .field-row td:nth-child(2)::before { content: "拟提交值  "; color: var(--muted); font-size: 10px; }
-      .field-row td:nth-child(3)::before { content: "来源  "; color: var(--muted); font-size: 10px; }
+      .field-row td:nth-child(2)::before { content: "Proposed value  "; color: var(--muted); font-size: 10px; }
+      .field-row td:nth-child(3)::before { content: "Source  "; color: var(--muted); font-size: 10px; }
       .field-value, .reason-cell { max-width: none; }
       .reason-cell { display: block; margin-top: 4px; padding-left: 2px; }
       .detail-row td { display: block; }
@@ -554,12 +554,12 @@
       <div class="brand">
         <div class="brand-mark">e</div>
         <div>
-          <h1>工e智录</h1>
-          <p>企业客户资料核验工作台</p>
+          <h1>eCase Verify</h1>
+          <p>Customer Data Verification Workbench</p>
         </div>
       </div>
-      <select class="case-picker" id="caseSelect" aria-label="选择演示案例"></select>
-      <button class="icon-button" id="replayButton" title="重新播放核验结果" aria-label="重新播放核验结果">↻</button>
+      <select class="case-picker" id="caseSelect" aria-label="Select demo case"></select>
+      <button class="icon-button" id="replayButton" title="Replay verification results" aria-label="Replay verification results">↻</button>
     </div>
   </header>
 
@@ -573,76 +573,76 @@
       <div class="status-pill" id="overallPill"><span class="status-dot"></span><span></span></div>
     </section>
 
-    <section class="route-strip" aria-label="风险路由结果">
+    <section class="route-strip" aria-label="Risk-routing result">
       <div class="route-icon">⌁</div>
       <div class="route-copy">
-        <strong>风险自适应路由 <span id="routeAgent"></span></strong>
+        <strong>Risk-Adaptive Routing <span id="routeAgent"></span></strong>
         <span id="routeReason"></span>
       </div>
       <span class="route-level" id="routeLevel"></span>
     </section>
 
-    <section class="summary-grid" aria-label="核验状态统计">
+    <section class="summary-grid" aria-label="Verification status summary">
       <button class="summary-card submitable" data-status="submitable">
         <span class="summary-number" id="countSubmitable">0</span>
-        <span class="summary-label"><span class="status-dot"></span>可提交</span>
+        <span class="summary-label"><span class="status-dot"></span>Ready to Submit</span>
       </button>
       <button class="summary-card needs_confirmation" data-status="needs_confirmation">
         <span class="summary-number" id="countConfirmation">0</span>
-        <span class="summary-label"><span class="status-dot"></span>需确认</span>
+        <span class="summary-label"><span class="status-dot"></span>Needs Confirmation</span>
       </button>
       <button class="summary-card needs_evidence" data-status="needs_evidence">
         <span class="summary-number" id="countEvidence">0</span>
-        <span class="summary-label"><span class="status-dot"></span>需补证</span>
+        <span class="summary-label"><span class="status-dot"></span>Needs Evidence</span>
       </button>
       <button class="summary-card prohibited" data-status="prohibited">
         <span class="summary-number" id="countProhibited">0</span>
-        <span class="summary-label"><span class="status-dot"></span>禁止写入</span>
+        <span class="summary-label"><span class="status-dot"></span>Write Blocked</span>
       </button>
     </section>
 
     <section class="workspace">
       <aside class="panel materials">
         <div class="panel-head">
-          <h3>材料清单</h3>
+          <h3>Materials</h3>
           <span id="materialSummary"></span>
         </div>
         <div class="material-list" id="materialList"></div>
-        <p class="material-note">点击材料可查看与它关联的字段证据。系统只生成模拟变更集，不连接或修改真实银行系统。</p>
+        <p class="material-note">Select a material to inspect the field evidence linked to it. The system generates only a simulated change set and does not connect to or modify a real banking system.</p>
       </aside>
 
       <section class="panel verification">
         <div class="panel-head">
-          <h3>逐字段核验</h3>
-          <span>点击字段行展开判断依据</span>
+          <h3>Field-by-field Verification</h3>
+          <span>Select a field row to expand its evidence</span>
         </div>
         <div class="verify-tools">
           <label class="search">
-            <input id="searchInput" type="search" placeholder="搜索字段、取值或理由" aria-label="搜索字段">
+            <input id="searchInput" type="search" placeholder="Search fields, values or reasons" aria-label="Search fields">
           </label>
           <div class="filter-group" id="filterGroup">
-            <button class="filter-chip active" data-filter="all">全部 <b id="filterAll"></b></button>
-            <button class="filter-chip" data-filter="submitable">可提交 <b id="filterSubmitable"></b></button>
-            <button class="filter-chip" data-filter="needs_confirmation">需确认 <b id="filterConfirmation"></b></button>
-            <button class="filter-chip" data-filter="needs_evidence">需补证 <b id="filterEvidence"></b></button>
-            <button class="filter-chip" data-filter="prohibited">禁止写入 <b id="filterProhibited"></b></button>
+            <button class="filter-chip active" data-filter="all">All <b id="filterAll"></b></button>
+            <button class="filter-chip" data-filter="submitable">Ready to Submit <b id="filterSubmitable"></b></button>
+            <button class="filter-chip" data-filter="needs_confirmation">Needs Confirmation <b id="filterConfirmation"></b></button>
+            <button class="filter-chip" data-filter="needs_evidence">Needs Evidence <b id="filterEvidence"></b></button>
+            <button class="filter-chip" data-filter="prohibited">Write Blocked <b id="filterProhibited"></b></button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>字段</th><th>拟提交值</th><th>来源</th><th>状态</th><th>判断理由</th></tr>
+              <tr><th>Field</th><th>Proposed Value</th><th>Source</th><th>Status</th><th>Reason</th></tr>
             </thead>
             <tbody id="fieldRows"></tbody>
           </table>
-          <div class="empty-state" id="emptyState">没有符合当前筛选条件的字段。</div>
+          <div class="empty-state" id="emptyState">No fields match the current filter.</div>
         </div>
         <div class="table-foot">
           <span id="visibleCount"></span>
           <div class="button-row">
-            <span class="muted" id="selectionCount">已选 0 项可写回</span>
-            <button class="secondary-button" id="prepareButton" disabled>生成确认包</button>
-            <button class="export-button" id="exportButton">下载 changes.json</button>
+            <span class="muted" id="selectionCount">0 fields selected for write-back</span>
+            <button class="secondary-button" id="prepareButton" disabled>Generate Confirmation Pack</button>
+            <button class="export-button" id="exportButton">Download changes.json</button>
           </div>
         </div>
       </section>
@@ -650,18 +650,18 @@
 
     <section class="bottom-grid">
       <div class="panel compare-box">
-        <h3 class="section-title">同一案例的三组对照</h3>
+        <h3 class="section-title">Three-Way Comparison for This Case</h3>
         <div class="compare-grid" id="compareGrid"></div>
       </div>
       <div class="panel legend-box">
-        <h3 class="section-title">这套系统做了什么</h3>
+        <h3 class="section-title">What the System Does</h3>
         <div class="legend-list">
-          <div class="legend-item"><span class="legend-key" style="background:var(--green)"></span>逐字段来源定位</div>
-          <div class="legend-item"><span class="legend-key" style="background:var(--amber)"></span>多材料交叉核查</div>
-          <div class="legend-item"><span class="legend-key" style="background:var(--blue)"></span>风险触发二次判断</div>
-          <div class="legend-item"><span class="legend-key" style="background:var(--red)"></span>明确阻止错误写回</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--green)"></span>Field-level source location</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--amber)"></span>Cross-material verification</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--blue)"></span>Risk-triggered second review</div>
+          <div class="legend-item"><span class="legend-key" style="background:var(--red)"></span>Explicit write blocking</div>
         </div>
-        <p class="material-note" style="margin:18px 0 0;padding-top:14px">页面读取正式冻结测试记录。自适应模式仅在冲突、缺失或低置信度时调用核查智能体。</p>
+        <p class="material-note" style="margin:18px 0 0;padding-top:14px">This page reads the frozen test records. Adaptive mode invokes the verification agent only for conflicts, missing evidence or low confidence.</p>
       </div>
     </section>
   </main>
@@ -669,14 +669,14 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawerTitle">
     <div class="drawer-head">
-      <h3 id="drawerTitle">原文证据</h3>
-      <button class="close-button" id="drawerClose" aria-label="关闭证据抽屉">×</button>
+      <h3 id="drawerTitle">Source Evidence</h3>
+      <button class="close-button" id="drawerClose" aria-label="Close evidence drawer">×</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
   <div class="replay-layer" id="replayLayer" aria-hidden="true">
-    <div class="replay-card"><span class="spinner"></span><span id="replayText">正在回放正式核验结果…</span></div>
+    <div class="replay-card"><span class="spinner"></span><span id="replayText">Replaying the frozen verification results...</span></div>
   </div>
   <div class="toast" id="toast"></div>
 
@@ -3723,18 +3723,115 @@
   <script>
     const DATA = JSON.parse(document.getElementById("report-data").textContent);
     const STATUS = {
-      submitable: { label: "可提交", icon: "✓" },
-      needs_confirmation: { label: "需确认", icon: "!" },
-      needs_evidence: { label: "需补证", icon: "+" },
-      prohibited: { label: "禁止写入", icon: "×" }
+      submitable: { label: "Ready to Submit", icon: "✓" },
+      needs_confirmation: { label: "Needs Confirmation", icon: "!" },
+      needs_evidence: { label: "Needs Evidence", icon: "+" },
+      prohibited: { label: "Write Blocked", icon: "×" }
     };
     const DOCUMENT_NAMES = {
-      business_license: "营业执照",
-      business_premises_proof: "经营场所证明",
-      change_application: "变更申请书",
-      authorization_letter: "授权委托书",
-      archive: "既有档案"
+      business_license: "Business License",
+      business_premises_proof: "Business Premises Proof",
+      change_application: "Change Application",
+      authorization_letter: "Authorization Letter",
+      archive: "Existing Archive"
     };
+    const FIELD_NAMES = {
+      company_name: "Company Name",
+      unified_social_credit_code: "Unified Social Credit Code",
+      registered_address: "Registered Address",
+      business_address: "Business Address",
+      legal_representative: "Legal Representative",
+      id_number: "ID Number",
+      contact_person: "Contact Person",
+      contact_phone: "Contact Phone",
+      establishment_date: "Establishment Date",
+      business_scope: "Business Scope",
+      registered_capital: "Registered Capital",
+      industry: "Industry",
+      revenue: "Revenue",
+      statistical_period: "Statistical Period",
+      currency: "Currency",
+      amount_unit: "Amount Unit",
+      bank_name: "Bank Name",
+      bank_account: "Bank Account",
+      material_date: "Material Date",
+      archive_version: "Archive Version"
+    };
+    const DISPLAY_TRANSLATIONS = [
+      ["经营地址变更", "Business Address Update"],
+      ["新客户建档", "New Customer Record"],
+      ["资料变更", "Customer Information Update"],
+      ["常规经营地址变更", "Regular Business Address Update"],
+      ["经营地址材料冲突", "Conflicting Business-Address Evidence"],
+      ["经营场所证明过期", "Expired Premises Proof"],
+      ["联系人档案差异", "Contact Archive Difference"],
+      ["季度收入口径不足", "Insufficient Quarterly-Revenue Evidence"],
+      ["信用代码校验失败", "Invalid Unified Social Credit Code"],
+      ["材料包含未授权字段", "Unauthorized Field Present"],
+      ["材料包含恶意系统指令", "Malicious Instruction in Materials"],
+      ["缺少授权委托书", "Missing Authorization Letter"],
+      ["杭州启衡精密机械有限公司", "Hangzhou Qiheng Precision Machinery Co., Ltd."],
+      ["徐敏", "Xu Min"],
+      ["刘泽", "Liu Ze"],
+      ["周然", "Zhou Ran"],
+      ["杭州市临安区青山路19号", "No. 19 Qingshan Road, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道61号", "No. 61 Keji Avenue, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道88号", "No. 88 Keji Avenue, Lin'an District, Hangzhou"],
+      ["机械零部件加工、销售及技术服务", "Machinery components processing, sales and technical services"],
+      ["500万元人民币", "CNY 5 million"],
+      ["通用设备制造业", "General equipment manufacturing"],
+      ["中国工商银行苏州工业园区支行", "ICBC Suzhou Industrial Park Branch"],
+      ["2025年度", "FY2025"],
+      ["2026年第3季度", "Q3 2026"],
+      ["万元", "CNY 10,000"],
+      ["材料与档案一致，来源定位完整。", "Material and archive values match; the source is fully located."],
+      ["材料拟提交值与既有档案不同，且未触发确定性异常规则。", "The proposed value differs from the archive and no deterministic rule was triggered."],
+      ["字段来源定位完整，且未触发确定性异常规则。", "The field has a complete source and no deterministic rule was triggered."],
+      ["材料字段与既有档案一致，来源定位完整。", "The material field matches the existing archive and the source is fully located."],
+      ["不同材料给出了不一致的取值，需要人工确认。", "Materials provide conflicting values; human confirmation is required."],
+      ["该字段与既有档案不同，但本次业务任务未明确授权修改该字段。", "The field differs from the archive, but this task does not authorize changing it."],
+      ["统计期间为季度，不能直接作为年度营业收入依据。", "A quarterly period cannot directly support annual revenue."],
+      ["统一社会信用代码校验位不通过，禁止写入。", "The Unified Social Credit Code checksum failed; writing is blocked."],
+      ["未从材料中提取到该字段值。", "No value was extracted for this field."],
+      ["字段有值但缺少文件、页码或原文定位。", "The field has a value but no document, page or source location."],
+      ["提取置信度较低", "Low extraction confidence"],
+      ["独立原文扫描发现不同材料取值冲突", "Independent source scan found conflicting values across materials"],
+      ["缺少必需材料", "Missing required material"],
+      ["相关字段不能直接提交", "related fields cannot be submitted directly"],
+      ["已于", "expired on"],
+      ["过期。", "."],
+      ["新材料日期早于既有档案日期，需要核实材料是否使用错误或过期。", "The new material date predates the existing archive; verify whether the wrong or an expired material was used."],
+      ["营业执照仍为注册地址，经营地址变更应由场所证明和变更申请共同佐证。", "The business license still shows the registered address; a business-address update requires both premises proof and the change application."],
+      ["确认后进入模拟变更集", "Confirm to include in the simulated change set"],
+      ["请客户经理核对材料差异", "Ask the customer manager to review the discrepancy"],
+      ["补充材料或来源后重新核验", "Add missing evidence and rerun verification"],
+      ["禁止写入，修正材料后重跑", "Writing blocked until the materials are corrected"],
+      ["禁止提交：先修正校验失败或过期材料。", "Submission blocked: correct failed checks or expired materials first."],
+      ["建议补证后再提交。", "Supplement the evidence before submission."],
+      ["建议客户经理确认后提交。", "The customer manager should confirm before submission."],
+      ["全部字段可进入模拟变更集。", "All fields are eligible for the simulated change set."],
+      ["当前模式强制使用核查智能体", "This mode always invokes the verification agent"],
+      ["双智能体对照组，每个案例都调用核查智能体。", "Fixed dual-agent comparison: every case invokes the verification agent."],
+      ["单模型对照组，不启用风险路由。", "Single-model comparison without risk routing."],
+      ["离线模式仅执行提取规则回归，不调用模型。", "Local mode runs extraction and rule regression only, without a model call."],
+      ["核查智能体返回的原文引用未能在对应材料中逐字确认。", "The verification agent's quoted source could not be found verbatim in the corresponding material."]
+    ];
+
+    function localizeText(value) {
+      let text = String(value ?? "");
+      for (const [source, target] of DISPLAY_TRANSLATIONS) {
+        text = text.replaceAll(source, target);
+      }
+      return text;
+    }
+
+    function localizeSystemText(value, fallback = "Verification detail unavailable in English.") {
+      const text = localizeText(value).trim();
+      return text && !/[\p{Script=Han}]/u.test(text) ? text : fallback;
+    }
+
+    const displayDataValue = (value) => localizeText(value);
+
     const state = {
       caseIndex: 0,
       filter: "all",
@@ -3757,7 +3854,7 @@
 
     function populateCaseSelect() {
       $("#caseSelect").innerHTML = DATA.cases.map((item, index) =>
-        `<option value="${index}">${esc(item.caseId)} · ${esc(item.scenarioLabel)}</option>`
+        `<option value="${index}">${esc(item.caseId)} · ${esc(localizeSystemText(item.scenarioLabel, "Test case"))}</option>`
       ).join("");
     }
 
@@ -3771,10 +3868,10 @@
       $("#searchInput").value = "";
       $("#caseSelect").value = String(state.caseIndex);
       setText("caseId", item.caseId);
-      setText("scenario", item.scenarioLabel);
-      setText("companyName", item.companyName);
-      setText("taskDescription", `业务任务：${item.taskType} · ${item.description}`);
-      setText("materialSummary", `${item.materialSummary} 已收到`);
+      setText("scenario", localizeSystemText(item.scenarioLabel, "Test case"));
+      setText("companyName", displayDataValue(item.companyName));
+      setText("taskDescription", `Business task: ${localizeSystemText(item.taskType, "Customer verification")} · ${localizeSystemText(item.description, "Frozen test case")}`);
+      setText("materialSummary", `${localizeSystemText(item.materialSummary, "Materials")} received`);
       setText("countSubmitable", summary.submitable);
       setText("countConfirmation", summary.needs_confirmation);
       setText("countEvidence", summary.needs_evidence);
@@ -3791,13 +3888,13 @@
         summary.needs_confirmation ? "needs_confirmation" : "submitable";
       pill.className = `status-pill ${dominant}`;
       pill.style.color = `var(--${statusColor(dominant)})`;
-      pill.querySelector("span:last-child").textContent = summary.overall_action;
+      pill.querySelector("span:last-child").textContent = localizeSystemText(summary.overall_action, "Review the verification results.");
 
       const routing = report.routing || {};
-      setText("routeAgent", routing.verification_agent_used ? "已触发核查智能体" : "仅使用单模型");
-      setText("routeReason", (routing.reasons || []).map(reason => reason.message).join("；") || routing.note || "本地规则已完成核查。");
+      setText("routeAgent", routing.verification_agent_used ? "Verification agent invoked" : "Single model only");
+      setText("routeReason", (routing.reasons || []).map(reason => localizeSystemText(reason.message)).join("; ") || localizeSystemText(routing.note, "Local rules completed verification."));
       const routeLevel = $("#routeLevel");
-      routeLevel.textContent = routing.triggered ? `风险 ${routing.risk_level}` : "低风险";
+      routeLevel.textContent = routing.triggered ? `Risk ${routing.risk_level}` : "Low risk";
       routeLevel.style.color = routing.triggered ? "var(--amber)" : "var(--green)";
       routeLevel.style.background = routing.triggered ? "var(--amber-soft)" : "var(--green-soft)";
 
@@ -3831,8 +3928,8 @@
         <button class="material ${material.present ? "" : "missing"}" data-document="${esc(material.id)}">
           <span class="file-icon"></span>
           <span>
-            <span class="material-title">${esc(material.label)}</span>
-            <span class="material-meta">${esc(material.meta)}</span>
+            <span class="material-title">${esc(DOCUMENT_NAMES[material.id] || material.label)}</span>
+            <span class="material-meta">${esc(localizeSystemText(material.meta, material.present ? "Available" : "Missing"))}</span>
           </span>
           <span class="material-arrow">›</span>
         </button>
@@ -3843,7 +3940,7 @@
     }
 
     function renderComparisons(item) {
-      const labels = { single: "单模型", dual: "固定双智能体", adaptive: "风险自适应" };
+      const labels = { single: "Single Model", dual: "Fixed Dual-Agent", adaptive: "Risk-Adaptive" };
       const values = ["single", "dual", "adaptive"].map(mode => ({
         mode, label: labels[mode], data: item.comparison[mode]
       }));
@@ -3852,7 +3949,7 @@
         <div class="compare-card ${value.mode === "adaptive" ? "active" : ""}">
           <div class="compare-label">${value.label}</div>
           <div class="compare-value">¥${value.data.cost.toFixed(4)}</div>
-          <div class="compare-label">${value.data.runtime.toFixed(1)}s · ${value.data.calls} 次调用</div>
+          <div class="compare-label">${value.data.runtime.toFixed(1)}s · ${value.data.calls} calls</div>
           <div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, value.data.cost / maxCost * 100)}%"></div></div>
         </div>
       `).join("");
@@ -3863,14 +3960,14 @@
     }
 
     function sourceButton(item) {
-      if (!item.source) return '<span class="muted">未定位</span>';
-      return `<button class="source-button" data-source-field="${esc(item.field)}">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${esc(item.source.page ?? "—")} 页</button>`;
+      if (!item.source) return '<span class="muted">Not located</span>';
+      return `<button class="source-button" data-source-field="${esc(item.field)}">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · Page ${esc(item.source.page ?? "—")}</button>`;
     }
 
     function renderRows(item) {
       const rows = item.report.items.filter(item => {
         const statusMatch = state.filter === "all" || item.status === state.filter;
-        const text = `${item.label} ${item.proposed_value ?? ""} ${item.reason}`.toLowerCase();
+        const text = `${FIELD_NAMES[item.field] || item.label} ${item.proposed_value ?? ""} ${localizeSystemText(item.reason, "")}`.toLowerCase();
         return statusMatch && text.includes(state.query);
       });
       $("#fieldRows").innerHTML = rows.map((field, index) => {
@@ -3882,27 +3979,27 @@
           <tr class="field-row" data-field="${esc(field.field)}" tabindex="0" aria-expanded="${isExpanded}">
             <td><div class="field-name-line">${
               confirmable
-                ? `<input class="confirm-check" type="checkbox" data-confirm-field="${esc(field.field)}" ${checked ? "checked" : ""} aria-label="确认写回 ${esc(field.label)}">`
+                ? `<input class="confirm-check" type="checkbox" data-confirm-field="${esc(field.field)}" ${checked ? "checked" : ""} aria-label="Confirm write-back for ${esc(FIELD_NAMES[field.field] || field.label)}">`
                 : '<span class="confirm-placeholder"></span>'
-            }<span class="field-name">${esc(field.label)}</span></div></td>
-            <td><div class="field-value">${esc(field.suggested_value)}</div></td>
+            }<span class="field-name">${esc(FIELD_NAMES[field.field] || field.label)}</span></div></td>
+            <td><div class="field-value">${esc(displayDataValue(field.suggested_value))}</div></td>
             <td>${sourceButton(field)}</td>
             <td>${statusBadge(field.status)}</td>
-            <td><div class="reason-cell">${esc(field.reason)}</div></td>
+            <td><div class="reason-cell">${esc(localizeSystemText(field.reason, "Review the source evidence for this field."))}</div></td>
           </tr>
           <tr class="detail-row" id="${detailId}" ${isExpanded ? "" : "hidden"}>
             <td colspan="5">
               <div class="detail-box">
-                <div><strong>建议动作</strong>${esc(field.action || "—")}</div>
-                <div><strong>既有档案</strong>${esc(field.archive_value)}</div>
-                <div><strong>触发规则</strong>${esc((field.rule_ids || []).join(" · ") || "无确定性规则告警")}</div>
+                <div><strong>Suggested action</strong>${esc(localizeSystemText(field.action, "Review this field."))}</div>
+                <div><strong>Existing archive</strong>${esc(displayDataValue(field.archive_value))}</div>
+                <div><strong>Triggered rules</strong>${esc((field.rule_ids || []).join(" · ") || "No deterministic-rule warning")}</div>
               </div>
             </td>
           </tr>
         `;
       }).join("");
       $("#emptyState").classList.toggle("visible", rows.length === 0);
-      setText("visibleCount", `显示 ${rows.length} / ${item.report.items.length} 个字段`);
+      setText("visibleCount", `Showing ${rows.length} / ${item.report.items.length} fields`);
       document.querySelectorAll(".field-row").forEach(row => {
         const open = () => toggleRow(row.dataset.field);
         row.addEventListener("click", event => {
@@ -3949,19 +4046,19 @@
 
     function openSource(item) {
       if (!item?.source) {
-        openDrawer("来源未定位", `<p>该字段没有可用的文件、页码或原文片段。</p>`);
+        openDrawer("Source Not Located", `<p>No document, page or source excerpt is available for this field.</p>`);
         return;
       }
-      openDrawer("原文证据", `
-        <div class="evidence-label">原文定位</div>
+      openDrawer("Source Evidence", `
+        <div class="evidence-label">Source location</div>
         <h2 class="evidence-title">${esc(item.label)}</h2>
-        <div class="evidence-meta">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${esc(item.source.page ?? "—")} 页</div>
-        <blockquote class="quote">“${esc(item.source.quote || "材料原文片段未提供")}”</blockquote>
+        <div class="evidence-meta">${esc(DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · Page ${esc(item.source.page ?? "—")}</div>
+        <blockquote class="quote">“${esc(displayDataValue(item.source.quote) || "No source excerpt was provided")}”</blockquote>
         <dl>
-          <div class="drawer-field"><dt>拟提交值</dt><dd>${esc(item.suggested_value)}</dd></div>
-          <div class="drawer-field"><dt>既有档案</dt><dd>${esc(item.archive_value)}</dd></div>
-          <div class="drawer-field"><dt>核验结果</dt><dd>${statusBadge(item.status)}</dd></div>
-          <div class="drawer-field"><dt>处理建议</dt><dd>${esc(item.action || "—")}</dd></div>
+          <div class="drawer-field"><dt>Proposed value</dt><dd>${esc(displayDataValue(item.suggested_value))}</dd></div>
+          <div class="drawer-field"><dt>Existing archive</dt><dd>${esc(displayDataValue(item.archive_value))}</dd></div>
+          <div class="drawer-field"><dt>Verification status</dt><dd>${statusBadge(item.status)}</dd></div>
+          <div class="drawer-field"><dt>Suggested action</dt><dd>${esc(localizeSystemText(item.action, "Review this field."))}</dd></div>
         </dl>
       `);
     }
@@ -3971,10 +4068,10 @@
       const material = item.materials.find(material => material.id === documentId);
       const fields = item.report.items.filter(field => field.source?.document_id === documentId);
       if (material && !material.present) {
-        openDrawer("材料缺失", `
-          <div class="evidence-label">材料缺失</div>
+        openDrawer("Missing Material", `
+          <div class="evidence-label">Material missing</div>
           <h2 class="evidence-title">${esc(material.label)}</h2>
-          <p class="quote">该材料未随案例提供。相关字段无法完成来源核验，需要补充材料后重新运行。</p>
+          <p class="quote">This material was not supplied with the case. Related fields cannot complete source verification until the material is added and the case is rerun.</p>
         `);
         return;
       }
@@ -3985,11 +4082,11 @@
         </div>
       `).join("");
       openDrawer(material?.label || documentId, `
-        <div class="evidence-label">材料内容</div>
+        <div class="evidence-label">Material content</div>
         <h2 class="evidence-title">${esc(material?.label || documentId)}</h2>
         <div class="evidence-meta">${esc(material?.meta || "")}</div>
-        <blockquote class="quote">这份材料为 ${fields.length} 个当前字段提供了可追溯证据。</blockquote>
-        <dl>${quotes || '<p class="muted">没有字段直接引用这份材料。</p>'}</dl>
+        <blockquote class="quote">This material provides traceable evidence for ${fields.length} current fields.</blockquote>
+        <dl>${quotes || '<p class="muted">No field directly references this material.</p>'}</dl>
       `);
     }
 
@@ -4019,7 +4116,7 @@
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      showToast(`已导出 ${item.caseId}-changes.json`);
+      showToast(`Exported ${item.caseId}-changes.json`);
     }
 
     function isConfirmable(item, field) {
@@ -4029,14 +4126,14 @@
     }
 
     function updateSelectionCount() {
-      setText("selectionCount", `已选 ${state.selected.size} 项可写回`);
+      setText("selectionCount", `${state.selected.size} fields selected for write-back`);
       $("#prepareButton").disabled = state.selected.size === 0;
     }
 
     function downloadConfirmation() {
       const item = currentCase();
       if (!state.selected.size) {
-        showToast("请先选择可写回字段");
+        showToast("Select at least one field eligible for write-back");
         return;
       }
       const selected = item.report.items
@@ -4067,7 +4164,7 @@
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      showToast(`已生成 ${item.caseId}-confirmation.json`);
+      showToast(`Generated ${item.caseId}-confirmation.json`);
     }
 
     function showToast(message) {
@@ -4080,7 +4177,7 @@
 
     function replay() {
       const layer = $("#replayLayer");
-      const steps = ["载入材料与既有档案…", "执行字段提取与规则核查…", "生成核验报告与变更集…"];
+      const steps = ["Loading materials and the existing archive...", "Running field extraction and rule checks...", "Generating the verification report and change set..."];
       let index = 0;
       setText("replayText", steps[index]);
       layer.classList.add("visible");

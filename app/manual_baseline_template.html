@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>人工核验基线</title>
+  <title>Manual Verification Baseline</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Em%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -242,42 +242,42 @@
   <header class="topbar">
     <div class="mark">m</div>
     <div class="brand">
-      <h1>人工核验基线</h1>
-      <p>FTEC5660 小组项目 · 不调用任何大语言模型</p>
+      <h1>Manual Verification Baseline</h1>
+      <p>FTEC5660 Group Project · No large language model is called</p>
     </div>
     <div class="header-spacer"></div>
     <div class="reviewer-wrap">
-      <span>核验人员</span>
-      <input id="reviewer" aria-label="核验人员姓名">
+      <span>Reviewer</span>
+      <input id="reviewer" aria-label="Reviewer name">
     </div>
     <div class="timer" id="timer">00:00</div>
   </header>
 
   <main>
     <section class="progress-bar">
-      <span class="progress-copy" id="progressText">已完成 0 / 10</span>
+      <span class="progress-copy" id="progressText">Completed 0 / 10</span>
       <div class="case-tabs" id="caseTabs"></div>
-      <button class="secondary" id="exportButton" disabled>导出人工结果</button>
-      <button class="danger" id="resetButton">重置</button>
+      <button class="secondary" id="exportButton" disabled>Export Manual Results</button>
+      <button class="danger" id="resetButton">Reset</button>
     </section>
 
     <section class="intro" id="intro">
       <div class="kicker">Manual baseline</div>
-      <h2 id="introTitle">案例 01 · 人工核验</h2>
-      <p>请阅读左侧材料，与下方既有档案比较，为 <span id="introFieldCount"></span> 个核心字段填写拟提交值和核验状态。页面不显示标准答案，也不调用任何模型。计时从点击“开始本案例”后开始。</p>
+      <h2 id="introTitle">Case 01 · Manual Verification</h2>
+      <p>Read the materials, compare them with the existing archive and enter the proposed value and verification status for <span id="introFieldCount"></span> core fields. No answer key is shown and no model is called. Timing starts when the case begins.</p>
       <div class="instructions">
-        <div class="instruction"><strong>材料</strong>逐份查看原始内容，并确认材料是否缺失或过期。</div>
-        <div class="instruction"><strong>判断</strong>可提交、需确认、需补证、禁止写入，必须选择其中一项。</div>
-        <div class="instruction"><strong>提交</strong>完成后提交并进入下一案例；完成后可导出一份 JSON 结果。</div>
+        <div class="instruction"><strong>Materials</strong>Review each source document and identify missing or expired materials.</div>
+        <div class="instruction"><strong>Decision</strong>Select one status: Ready to Submit, Needs Confirmation, Needs Evidence or Write Blocked.</div>
+        <div class="instruction"><strong>Submit</strong>Submit the case and continue. Export a JSON result after completion.</div>
       </div>
-      <div class="status-guide" aria-label="状态判断标准">
-        <div class="s-submit"><strong>可提交</strong>依据明确、值正确，且本次业务授权修改该字段。</div>
-        <div class="s-confirm"><strong>需确认</strong>材料存在差异、字段未获授权或需要客户经理判断。</div>
-        <div class="s-evidence"><strong>需补证</strong>缺少必要材料、原文依据或足够的统计口径。</div>
-        <div class="s-prohibit"><strong>禁止写入</strong>材料过期、代码校验失败等明确错误。</div>
+      <div class="status-guide" aria-label="Status criteria">
+        <div class="s-submit"><strong>Ready to Submit</strong>Evidence is clear, the value is correct and the field is authorized.</div>
+        <div class="s-confirm"><strong>Needs Confirmation</strong>Materials differ, authorization is unclear or manager judgement is required.</div>
+        <div class="s-evidence"><strong>Needs Evidence</strong>Required materials, source evidence or sufficient reporting scope are missing.</div>
+        <div class="s-prohibit"><strong>Write Blocked</strong>A clear error exists, such as expired materials or a failed validation.</div>
       </div>
       <div class="actions">
-        <button class="primary" id="startButton">开始本案例</button>
+        <button class="primary" id="startButton">Start Case</button>
         <span class="form-status" id="introStatus"></span>
       </div>
     </section>
@@ -287,20 +287,20 @@
         <div class="case-heading">
           <div><span class="case-id" id="caseId"></span><h2 id="taskType"></h2><p id="caseInstruction"></p></div>
           <div class="actions">
-            <button class="secondary" id="saveDraftButton">保存草稿</button>
+            <button class="secondary" id="saveDraftButton">Save Draft</button>
           </div>
         </div>
         <div class="material-tabs" id="materialTabs"></div>
         <pre class="document" id="documentText"></pre>
-        <p class="archive-note">每个字段下方显示既有档案值。你可以直接修改拟提交值，也可以点击“沿用”把档案值和“可提交”状态填入。</p>
+        <p class="archive-note">The existing archive value appears below each field. Edit the proposed value or copy the archive value and select Ready to Submit.</p>
       </div>
 
       <div class="panel">
-        <div class="form-head"><h2><span id="fieldCountTitle"></span> 个核心字段</h2><span>所有状态均为必填</span></div>
+        <div class="form-head"><h2><span id="fieldCountTitle"></span> Core Fields</h2><span>All statuses are required</span></div>
         <div class="field-list" id="fieldList"></div>
         <div class="form-footer">
           <span class="form-status" id="formStatus"></span>
-          <button class="primary" id="submitCaseButton">提交本案例</button>
+          <button class="primary" id="submitCaseButton">Submit Case</button>
         </div>
       </div>
     </section>
@@ -308,9 +308,9 @@
     <section class="panel completion" id="completion">
       <div class="kicker">Baseline complete</div>
       <span class="big" id="completionCount">10 / 10</span>
-      <h2>人工核验已完成</h2>
-      <p>请导出 JSON 结果，再使用评分脚本与冻结测试结果比较。</p>
-      <button class="primary" id="completionExportButton">导出人工结果</button>
+      <h2>Manual Verification Complete</h2>
+      <p>Export the JSON results, then compare them with the frozen test evaluation.</p>
+      <button class="primary" id="completionExportButton">Export Manual Results</button>
     </section>
   </main>
 
@@ -320,11 +320,61 @@
     const DATA = JSON.parse(document.getElementById("manual-data").textContent);
     const STORAGE_KEY = `icbc-${DATA.sessionId}`;
     const STATUS_LABELS = {
-      submitable: "可提交",
-      needs_confirmation: "需确认",
-      needs_evidence: "需补证",
-      prohibited: "禁止写入"
+      submitable: "Ready to Submit",
+      needs_confirmation: "Needs Confirmation",
+      needs_evidence: "Needs Evidence",
+      prohibited: "Write Blocked"
     };
+    const FIELD_NAMES = {
+      company_name: "Company Name",
+      unified_social_credit_code: "Unified Social Credit Code",
+      registered_address: "Registered Address",
+      business_address: "Business Address",
+      legal_representative: "Legal Representative",
+      id_number: "ID Number",
+      contact_person: "Contact Person",
+      contact_phone: "Contact Phone",
+      establishment_date: "Establishment Date",
+      business_scope: "Business Scope",
+      registered_capital: "Registered Capital",
+      industry: "Industry",
+      revenue: "Revenue",
+      statistical_period: "Statistical Period",
+      currency: "Currency",
+      amount_unit: "Amount Unit",
+      bank_name: "Bank Name",
+      bank_account: "Bank Account",
+      material_date: "Material Date",
+      archive_version: "Archive Version"
+    };
+    const DOCUMENT_NAMES = {
+      business_license: "Business License",
+      business_premises_proof: "Business Premises Proof",
+      change_application: "Change Application",
+      authorization_letter: "Authorization Letter",
+      archive: "Existing Archive"
+    };
+    const VALUE_TRANSLATIONS = [
+      ["杭州启衡精密机械有限公司", "Hangzhou Qiheng Precision Machinery Co., Ltd."],
+      ["徐敏", "Xu Min"],
+      ["刘泽", "Liu Ze"],
+      ["周然", "Zhou Ran"],
+      ["杭州市临安区青山路19号", "No. 19 Qingshan Road, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道61号", "No. 61 Keji Avenue, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道88号", "No. 88 Keji Avenue, Lin'an District, Hangzhou"],
+      ["机械零部件加工、销售及技术服务", "Machinery components processing, sales and technical services"],
+      ["500万元人民币", "CNY 5 million"],
+      ["通用设备制造业", "General equipment manufacturing"],
+      ["中国工商银行苏州工业园区支行", "ICBC Suzhou Industrial Park Branch"],
+      ["2025年度", "FY2025"],
+      ["2026年第3季度", "Q3 2026"],
+      ["万元", "CNY 10,000"]
+    ];
+    function localizeValue(value) {
+      let text = String(value ?? "");
+      for (const [source, target] of VALUE_TRANSLATIONS) text = text.replaceAll(source, target);
+      return text;
+    }
     const $ = (selector) => document.querySelector(selector);
     const esc = (value) => String(value ?? "—")
       .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -372,7 +422,7 @@
     }
     function renderProgress() {
       const completed = Object.keys(session.records).length;
-      setText("progressText", `已完成 ${completed} / ${DATA.cases.length}`);
+      setText("progressText", `Completed ${completed} / ${DATA.cases.length}`);
       $("#exportButton").disabled = completed === 0;
       $("#completionExportButton").disabled = completed === 0;
       $("#caseTabs").innerHTML = DATA.cases.map((item, index) =>
@@ -384,7 +434,7 @@
     }
     function chooseCase(index) {
       if (session.draft && session.draft.caseIndex !== index) {
-        showToast("请先提交当前案例，或继续完成当前案例");
+        showToast("Submit the current case or finish it before switching");
         return;
       }
       currentIndex = index;
@@ -407,29 +457,29 @@
       if (!session.draft || session.draft.caseIndex !== currentIndex) {
         $("#workspace").classList.remove("active");
         $("#intro").style.display = "block";
-        setText("introTitle", `案例 ${String(currentIndex + 1).padStart(2,"0")} · 人工核验`);
+        setText("introTitle", `Case ${String(currentIndex + 1).padStart(2,"0")} · Manual Verification`);
         setText(
           "introStatus",
-          session.records[item.caseId] ? "本案例已完成" : "开始后将记录本案例耗时"
+          session.records[item.caseId] ? "This case is complete" : "Timing begins when the case starts"
         );
         $("#startButton").disabled = Boolean(session.records[item.caseId]);
-        if (session.records[item.caseId]) $("#startButton").textContent = "本案例已完成";
-        else $("#startButton").textContent = "开始本案例";
+        if (session.records[item.caseId]) $("#startButton").textContent = "Case Complete";
+        else $("#startButton").textContent = "Start Case";
         tickTimer();
         return;
       }
       $("#intro").style.display = "none";
       $("#workspace").classList.add("active");
-      setText("caseId", `案例 ${String(currentIndex + 1).padStart(2,"0")} · ${item.caseId}`);
-      setText("taskType", item.taskType);
-      setText("caseInstruction", "请依据材料完成字段值与核验状态判断。");
+      setText("caseId", `Case ${String(currentIndex + 1).padStart(2,"0")} · ${item.caseId}`);
+      setText("taskType", item.taskType.replace("经营地址变更", "Business Address Update").replace("首次建档", "New Customer Record").replace("资料变更", "Customer Information Update"));
+      setText("caseInstruction", "Review the materials and complete every field value and status.");
       renderMaterials(item);
       renderFields(item);
       tickTimer();
     }
     function startCase() {
       const item = DATA.cases[currentIndex];
-      session.reviewer = $("#reviewer").value.trim() || "未填写";
+      session.reviewer = $("#reviewer").value.trim() || "Not provided";
       session.draft = {
         caseIndex: currentIndex,
         caseId: item.caseId,
@@ -445,7 +495,7 @@
     }
     function renderMaterials(item) {
       $("#materialTabs").innerHTML = item.materials.map((material, index) =>
-        `<button class="material-tab ${index === activeMaterial ? "active" : ""} ${material.present ? "" : "missing"}" data-material-index="${index}">${esc(material.label)}${material.present ? ` · ${material.pageCount}页` : " · 缺失"}</button>`
+        `<button class="material-tab ${index === activeMaterial ? "active" : ""} ${material.present ? "" : "missing"}" data-material-index="${index}">${esc(DOCUMENT_NAMES[material.id] || material.label)}${material.present ? ` · ${material.pageCount} pages` : " · Missing"}</button>`
       ).join("");
       document.querySelectorAll(".material-tab").forEach(button =>
         button.addEventListener("click", () => {
@@ -462,15 +512,15 @@
         return `
           <div class="field" data-field="${field.key}">
             <label class="field-label" for="value-${field.key}">
-              ${esc(field.label)}
-              <span class="field-archive" title="${esc(archiveValue)}">档案：${esc(archiveValue || "空")}</span>
+              ${esc(FIELD_NAMES[field.key] || field.label)}
+              <span class="field-archive" title="${esc(localizeValue(archiveValue))}">Archive: ${esc(localizeValue(archiveValue) || "Empty")}</span>
             </label>
-            <input id="value-${field.key}" data-manual-value="${field.key}" value="${esc(draft.value)}" aria-label="${esc(field.label)}拟提交值">
-            <select data-manual-status="${field.key}" class="${draft.status ? "" : "unset"}" aria-label="${esc(field.label)}核验状态">
-              <option value="">选择状态</option>
+            <input id="value-${field.key}" data-manual-value="${field.key}" value="${esc(localizeValue(draft.value))}" aria-label="${esc(FIELD_NAMES[field.key] || field.label)} proposed value">
+            <select data-manual-status="${field.key}" class="${draft.status ? "" : "unset"}" aria-label="${esc(FIELD_NAMES[field.key] || field.label)} verification status">
+              <option value="">Select status</option>
               ${Object.entries(STATUS_LABELS).map(([value,label]) => `<option value="${value}" ${draft.status === value ? "selected" : ""}>${label}</option>`).join("")}
             </select>
-            <button class="copy-button" data-copy-field="${field.key}">沿用档案</button>
+            <button class="copy-button" data-copy-field="${field.key}">Use Archive Value</button>
           </div>
         `;
       }).join("");
@@ -507,16 +557,16 @@
     }
     function updateFormStatus() {
       const missing = DATA.fields.filter(field => !session.draft.fields[field.key].status).length;
-      setText("formStatus", missing ? `还有 ${missing} 个字段未选择状态` : "20 个字段状态已填写");
+      setText("formStatus", missing ? `${missing} fields still need a status` : "All 20 field statuses are complete");
     }
     function saveDraft() {
       persist();
-      showToast("草稿已保存在当前浏览器");
+      showToast("Draft saved in this browser");
     }
     function submitCase() {
       const unset = DATA.fields.filter(field => !session.draft.fields[field.key].status);
       if (unset.length) {
-        showToast(`还有 ${unset.length} 个字段未选择状态`);
+        showToast(`${unset.length} fields still need a status`);
         return;
       }
       const item = DATA.cases[currentIndex];
@@ -533,7 +583,7 @@
       session.draft = null;
       currentIndex = firstIncomplete();
       persist();
-      showToast(`案例 ${submittedNumber} 已提交`);
+      showToast(`Case ${submittedNumber} submitted`);
       render();
     }
     function exportResults() {
@@ -555,10 +605,10 @@
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      showToast(`已导出 ${cases.length} 个案例`);
+      showToast(`Exported ${cases.length} cases`);
     }
     function resetAll() {
-      if (!window.confirm("确定清空全部人工核验记录吗？此操作不能撤销。")) return;
+      if (!window.confirm("Clear all manual verification records? This action cannot be undone.")) return;
       session = { reviewer: $("#reviewer").value.trim() || DATA.reviewerDefault, records: {}, draft: null };
       currentIndex = 0;
       persist();

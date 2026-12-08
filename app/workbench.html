@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>工e智录 · 客户经理工作台</title>
+  <title>eCase Verify · Customer Manager Workbench</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132f58'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' font-weight='700' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -118,7 +118,7 @@
       gap: 8px; padding: 0 10px 4px; color: #8592a1; font-size: 8px; font-weight: 750;
     }
     .ledger-row {
-      display: grid; grid-template-columns: minmax(150px,1.4fr) 95px 92px 105px 65px 90px 92px;
+      display: grid; grid-template-columns: minmax(150px,1.4fr) 95px 92px 105px 65px 90px 155px;
       gap: 8px; align-items: center; padding: 5px 9px; border: 1px solid var(--line);
       border-radius: 9px; background: #fbfcfe;
     }
@@ -402,7 +402,7 @@
       font-size: 11px; transition: .2s ease;
     }
     .toast.visible { opacity: 1; translate: -50% 0; }
-    @media (max-width: 1180px) {
+    @media (max-width: 1380px) {
       .layout { grid-template-columns: 170px minmax(0, 1fr); }
       .readiness { position: static; grid-column: 1 / -1; }
     }
@@ -456,12 +456,12 @@
     <div class="topbar-inner">
       <div class="mark">e</div>
       <div class="brand">
-        <h1>工e智录</h1>
-        <p>客户经理资料核验工作台</p>
+        <h1>eCase Verify</h1>
+        <p>Customer Data Verification Workbench</p>
       </div>
       <div class="topbar-status">
-        <span class="top-chip">本地运行</span>
-        <span class="top-chip">人工确认</span>
+        <span class="top-chip">Local Mode</span>
+        <span class="top-chip">Human Confirmation</span>
       </div>
     </div>
   </header>
@@ -470,20 +470,20 @@
     <section class="page-head" id="pageHead">
       <div>
         <div class="kicker">Customer data verification</div>
-        <h2 id="pageTitle">客户业务台账</h2>
-        <p id="pageSubtitle">集中查看正在办理和已完成的客户资料核验任务。</p>
+        <h2 id="pageTitle">Customer Case Ledger</h2>
+        <p id="pageSubtitle">Track active and completed customer-data verification tasks.</p>
       </div>
     </section>
 
     <div class="layout">
-      <aside class="panel side-nav" aria-label="主导航">
-        <div class="nav-heading">工作台导航</div>
+      <aside class="panel side-nav" aria-label="Main navigation">
+        <div class="nav-heading">Workbench navigation</div>
         <nav class="nav-list">
-          <button class="nav-item active" data-nav="ledger"><span class="nav-dot"></span><span>业务台账</span><span class="nav-state"></span></button>
-          <button class="nav-item" data-nav="intake"><span class="nav-dot"></span><span>资料受理</span><span class="nav-state"></span></button>
-          <button class="nav-item" data-nav="verify" disabled><span class="nav-dot"></span><span>智能核验</span><span class="nav-state"></span></button>
-          <button class="nav-item" data-nav="review" disabled><span class="nav-dot"></span><span>人工复核</span><span class="nav-state"></span></button>
-          <button class="nav-item" data-nav="confirm" disabled><span class="nav-dot"></span><span>确认回写</span><span class="nav-state"></span></button>
+          <button class="nav-item active" data-nav="ledger"><span class="nav-dot"></span><span>Case Ledger</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="intake"><span class="nav-dot"></span><span>Document Intake</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="verify" disabled><span class="nav-dot"></span><span>Smart Verification</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="review" disabled><span class="nav-dot"></span><span>Manual Review</span><span class="nav-state"></span></button>
+          <button class="nav-item" data-nav="confirm" disabled><span class="nav-dot"></span><span>Confirm &amp; Write Back</span><span class="nav-state"></span></button>
         </nav>
       </aside>
 
@@ -492,27 +492,27 @@
           <div class="ledger-head">
             <div>
               <div class="kicker">Client case ledger</div>
-              <h3>客户业务台账</h3>
-              <p>按业务阶段跟踪企业资料、材料完整性和待处理风险。</p>
+              <h3>Customer Case Ledger</h3>
+              <p>Track customer documents, material completeness and outstanding risk by workflow stage.</p>
             </div>
             <div class="ledger-actions">
-              <button class="primary" id="newTaskButton">新建任务</button>
-              <button class="secondary" id="demoNew">载入建档示例</button>
-              <button class="secondary" id="demoUpdate">载入变更示例</button>
+              <button class="primary" id="newTaskButton">New Task</button>
+              <button class="secondary" id="demoNew">Load New-Record Demo</button>
+              <button class="secondary" id="demoUpdate">Load Update Demo</button>
             </div>
           </div>
           <div class="ledger-toolbar">
-            <input id="ledgerSearch" placeholder="搜索企业名称或业务类型">
+            <input id="ledgerSearch" placeholder="Search customer name or business type">
             <select id="ledgerFilter">
-              <option value="all">全部任务</option>
-              <option value="active">进行中</option>
-              <option value="attention">有待办</option>
-              <option value="completed">已完成</option>
+              <option value="all">All Tasks</option>
+              <option value="active">In Progress</option>
+              <option value="attention">Needs Attention</option>
+              <option value="completed">Completed</option>
             </select>
           </div>
           <div class="ledger-summary" id="ledgerSummary"></div>
           <div class="ledger-columns">
-            <span>企业名称</span><span>业务</span><span>阶段</span><span>材料</span><span>待办</span><span>档案 / 更新</span><span></span>
+            <span>Customer</span><span>Business</span><span>Stage</span><span>Materials</span><span>Attention</span><span>Archive / Updated</span><span></span>
           </div>
           <div class="ledger-list" id="ledgerList"></div>
           <div class="ledger-pagination">
@@ -521,94 +521,94 @@
         </section>
 
         <section class="section hidden" id="scenarioSection">
-          <div class="section-title"><span class="step">1</span><h3>选择业务场景</h3><span>两种核验逻辑</span></div>
+          <div class="section-title"><span class="step">1</span><h3>Select Business Scenario</h3><span>Two verification paths</span></div>
           <div class="scenario-grid">
             <button class="scenario-card active" data-scenario="new_record">
-              <strong>首次建档</strong>
-              <span>新客户首次申请。无需既有档案，根据材料生成完整字段草稿。</span>
+              <strong>New Customer Record</strong>
+              <span>First application from a new customer. No existing archive is required.</span>
             </button>
             <button class="scenario-card" data-scenario="information_update">
-              <strong>资料变更</strong>
-              <span>已有客户修改信息。需要既有档案，并检查每项变更是否得到授权。</span>
+              <strong>Customer Information Update</strong>
+              <span>Update an existing customer. The archive and authorized change scope are required.</span>
             </button>
           </div>
         </section>
 
         <section class="section hidden" id="taskInfoSection">
-          <div class="section-title"><span class="step">2</span><h3>填写任务信息</h3><span>建立客户与业务上下文</span></div>
+          <div class="section-title"><span class="step">2</span><h3>Task Information</h3><span>Define customer and business context</span></div>
           <div class="form-grid">
             <div class="form-field">
-              <label for="customerName">客户名称</label>
-              <input id="customerName" placeholder="例如：杭州启衡精密机械有限公司">
+              <label for="customerName">Customer Name</label>
+              <input id="customerName" placeholder="e.g. Hangzhou Qiheng Precision Machinery Co., Ltd.">
             </div>
             <div class="form-field">
-              <label for="businessType">业务类型</label>
-              <input id="businessType" value="新客户建档">
+              <label for="businessType">Business Type</label>
+              <input id="businessType" value="New Customer Record">
             </div>
             <div class="form-field full">
-              <label for="taskDescription">任务说明</label>
-              <textarea id="taskDescription" placeholder="例如：新建企业客户档案，或申请变更经营地址"></textarea>
+              <label for="taskDescription">Task Description</label>
+              <textarea id="taskDescription" placeholder="e.g. Create a new customer record or request a business-address update"></textarea>
             </div>
             <div class="form-field full">
-              <label for="verificationMode">核验模式</label>
+              <label for="verificationMode">Verification Mode</label>
               <select id="verificationMode">
-                <option value="offline">本地规则演示（无需 API 密钥）</option>
-                <option value="adaptive">风险路由（DeepSeek）</option>
-                <option value="dual">双智能体（DeepSeek）</option>
-                <option value="single">单模型（DeepSeek）</option>
+                <option value="offline">Local Rules Demo (No API Key)</option>
+                <option value="adaptive">Risk-Adaptive (DeepSeek)</option>
+                <option value="dual">Fixed Dual-Agent (DeepSeek)</option>
+                <option value="single">Single Model (DeepSeek)</option>
               </select>
-              <p class="mode-hint" id="modeHint">离线模式执行同一套字段提取、规则与风险路由，不调用外部模型。</p>
+              <p class="mode-hint" id="modeHint">Local mode runs the same field extraction and rules without calling an external model.</p>
             </div>
           </div>
           <details class="field-picker">
-            <summary>本次任务允许处理的字段</summary>
+            <summary>Authorized fields for this task</summary>
             <div class="field-checks" id="fieldChecks"></div>
           </details>
           <div style="margin-top:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button class="primary" id="createTaskButton">创建核验任务</button>
+            <button class="primary" id="createTaskButton">Create Verification Task</button>
             <span class="check-row" id="taskCreateState"></span>
           </div>
         </section>
 
         <section class="section hidden" id="materialsSection">
-          <div class="section-title"><span class="step">3</span><h3>上传客户材料</h3><span>支持 TXT、MD、PDF、JPG、PNG</span></div>
+          <div class="section-title"><span class="step">3</span><h3>Upload Customer Materials</h3><span>Supports TXT, MD, PDF, JPG and PNG</span></div>
           <div class="upload-list" id="uploadList"></div>
         </section>
 
         <section class="section hidden" id="archiveSection">
-          <div class="section-title"><span class="step">4</span><h3>加载既有客户档案</h3><span>资料变更场景必需</span></div>
+          <div class="section-title"><span class="step">4</span><h3>Load Existing Customer Archive</h3><span>Required for information updates</span></div>
           <div class="upload-item" id="archiveDrop">
             <div>
-              <div class="upload-name"><span class="doc-icon"></span>既有档案（JSON / PDF）</div>
-              <p class="upload-meta missing" id="archiveMeta">尚未上传</p>
+              <div class="upload-name"><span class="doc-icon"></span>Existing Archive (JSON / PDF)</div>
+              <p class="upload-meta missing" id="archiveMeta">Not uploaded</p>
             </div>
             <div class="upload-actions">
-              <button class="secondary hidden" id="archivePreviewButton" type="button">查看</button>
-              <label class="secondary file-button">选择文件<input type="file" id="archiveInput" accept=".json,.pdf,application/json,application/pdf"></label>
+              <button class="secondary hidden" id="archivePreviewButton" type="button">View</button>
+              <label class="secondary file-button">Choose File<input type="file" id="archiveInput" accept=".json,.pdf,application/json,application/pdf"></label>
             </div>
           </div>
         </section>
 
         <section class="section hidden" id="verificationSection">
-          <div class="section-title"><span class="step">5</span><h3>字段核验与人工复核</h3><span>拟提交值、原文证据与处理记录</span></div>
+          <div class="section-title"><span class="step">5</span><h3>Field Verification &amp; Manual Review</h3><span>Proposed values, source evidence and review records</span></div>
           <div class="verification-head">
             <div>
               <div class="kicker">Verification result</div>
-              <h3 id="verificationTitle">核验结果</h3>
+              <h3 id="verificationTitle">Verification Results</h3>
               <p id="verificationMeta"></p>
             </div>
-            <button class="secondary" id="toggleReviewHelp" type="button">填写说明</button>
+            <button class="secondary" id="toggleReviewHelp" type="button">Review Guide</button>
           </div>
           <div class="verification-metrics" id="verificationMetrics"></div>
           <p class="scope-note" id="scopeNote"></p>
           <div class="verification-actionbar" id="verificationActionbar">
             <div class="review-action-group hidden" id="reviewActionGroup">
-              <span class="review-dirty" id="reviewDirtyState">本页无未保存修改</span>
-              <button class="review-save-page" id="saveReviewPageButton" disabled>保存复核</button>
+              <span class="review-dirty" id="reviewDirtyState">No unsaved changes on this page</span>
+              <button class="review-save-page" id="saveReviewPageButton" disabled>Save Review</button>
             </div>
           </div>
           <div class="field-toolbar" id="verificationFilters"></div>
-          <input class="field-search" id="fieldSearch" placeholder="搜索字段、值或核验理由">
+          <input class="field-search" id="fieldSearch" placeholder="Search fields, values or verification reasons">
           <div class="verification-list" id="verificationList"></div>
           <div class="verification-pagination-bottom">
             <div class="pagination-controls" id="verificationPageBottom"></div>
@@ -616,23 +616,23 @@
         </section>
 
         <section class="section hidden" id="finalizationSection">
-          <div class="section-title"><span class="step">6</span><h3>最终确认与模拟写回</h3><span>范围、版本、幂等键与保存后回读</span></div>
+          <div class="section-title"><span class="step">6</span><h3>Final Confirmation &amp; Simulated Write-back</h3><span>Scope, version, idempotency and post-save read-back</span></div>
           <div id="finalizationFormArea">
             <div class="finalization-banner">
-              <strong>最终变更集确认</strong><br>
-              仅选择需要写入本次模拟档案的字段。系统会再次检查授权范围、拟提交值、档案版本和幂等键，并在写入后逐字段回读。
+              <strong>Final change-set confirmation</strong><br>
+              Select only the fields to include in this simulated archive update. The system rechecks authorization, proposed values, archive version and idempotency, then reads every field back after saving.
             </div>
             <div class="field-toolbar" style="margin-top:10px">
-              <button class="filter-chip" id="selectAllFinal" type="button">全选可确认字段</button>
+              <button class="filter-chip" id="selectAllFinal" type="button">Select All Eligible Fields</button>
               <span class="scope-note" id="finalizationSummary" style="margin:0"></span>
             </div>
             <div class="finalization-list" id="finalizationList"></div>
             <div class="final-form">
-              <input id="confirmedBy" value="客户经理（本机演示）" aria-label="最终确认人">
-              <textarea id="finalConfirmationNote" placeholder="填写最终确认依据，例如：已核对变更申请书、经营场所证明与既有档案"></textarea>
-              <button class="final-submit" id="finalizeButton">确认变更集并模拟写回</button>
+              <input id="confirmedBy" value="Customer Manager (Local Demo)" aria-label="Final confirmer">
+              <textarea id="finalConfirmationNote" placeholder="Enter the confirmation basis, e.g. application, premises proof and existing archive have been checked"></textarea>
+              <button class="final-submit" id="finalizeButton">Confirm Change Set &amp; Simulate Write-back</button>
             </div>
-            <p class="finalization-note">当前仅为受控模拟，不连接真实银行系统，也不会修改原始档案文件。</p>
+            <p class="finalization-note">This is a controlled simulation. It does not connect to a real banking system or modify the original archive.</p>
           </div>
           <div class="audit-result hidden" id="finalizationResult"></div>
         </section>
@@ -641,26 +641,26 @@
       <aside class="panel readiness">
         <div class="readiness-head">
           <small>Task readiness</small>
-          <h3 id="readinessTitle">等待创建任务</h3>
-          <p id="readinessHint">完成任务信息后，上传四类材料即可进入核验准备状态。</p>
+          <h3 id="readinessTitle">Waiting for a task</h3>
+          <p id="readinessHint">Complete the task information and upload all four materials to prepare for verification.</p>
         </div>
         <div class="readiness-body">
-          <div class="task-id" id="taskId">尚未选择客户</div>
+          <div class="task-id" id="taskId">No customer selected</div>
           <div class="check-list">
-            <div class="check-row" id="checkTask"><span class="check-dot">1</span>任务信息已创建</div>
-            <div class="check-row" id="checkMaterials"><span class="check-dot">2</span>四类材料已齐全</div>
-            <div class="check-row" id="checkArchive"><span class="check-dot">3</span><span id="archiveCheckLabel">既有档案已加载</span></div>
-            <div class="check-row" id="checkAuthorization"><span class="check-dot">4</span>处理字段已设置</div>
+            <div class="check-row" id="checkTask"><span class="check-dot">1</span>Task information created</div>
+            <div class="check-row" id="checkMaterials"><span class="check-dot">2</span>All four materials received</div>
+            <div class="check-row" id="checkArchive"><span class="check-dot">3</span><span id="archiveCheckLabel">Existing archive loaded</span></div>
+            <div class="check-row" id="checkAuthorization"><span class="check-dot">4</span>Authorized fields configured</div>
           </div>
-          <button class="primary" id="startVerificationButton" disabled style="width:100%">开始核验</button>
-          <div class="notice" id="phaseNotice">材料检查通过后可执行字段核验；最终确认后仅在本地模拟写回与回读。</div>
+          <button class="primary" id="startVerificationButton" disabled style="width:100%">Start Verification</button>
+          <div class="notice" id="phaseNotice">After material checks pass, run verification. Final confirmation only performs local simulated write-back and read-back.</div>
           <div class="progress-timeline" id="progressTimeline">
-            <div class="timeline-row done">材料清单与任务上下文已建立</div>
-            <div class="timeline-row">提取材料中的字段候选</div>
-            <div class="timeline-row">执行规则和双智能体核查</div>
-            <div class="timeline-row">最终确认、模拟写回与回读</div>
+            <div class="timeline-row done">Material checklist and task context created</div>
+            <div class="timeline-row">Extract field candidates from materials</div>
+            <div class="timeline-row">Run rules and agent verification</div>
+            <div class="timeline-row">Final confirmation, simulated write-back and read-back</div>
           </div>
-          <button class="ghost" id="resetTaskButton" style="width:100%;margin-top:10px">重新创建任务</button>
+          <button class="ghost" id="resetTaskButton" style="width:100%;margin-top:10px">Create Another Task</button>
         </div>
       </aside>
     </div>
@@ -672,71 +672,263 @@
       <header class="preview-header">
         <div>
           <div class="kicker" style="color:rgba(255,255,255,.7)">Material preview</div>
-          <h3 id="materialPreviewTitle">客户材料预览</h3>
+          <h3 id="materialPreviewTitle">Customer Material Preview</h3>
           <p id="materialPreviewMeta"></p>
         </div>
-        <button class="preview-close" id="materialPreviewClose" type="button">关闭</button>
+        <button class="preview-close" id="materialPreviewClose" type="button">Close</button>
       </header>
       <div class="preview-body" id="materialPreviewBody"></div>
     </section>
   </div>
   <script>
     const MATERIAL_TYPES = [
-      ["business_license", "营业执照"],
-      ["business_premises_proof", "经营场所证明"],
-      ["change_application", "变更申请书"],
-      ["authorization_letter", "授权委托书"]
+      ["business_license", "Business License"],
+      ["business_premises_proof", "Business Premises Proof"],
+      ["change_application", "Change Application"],
+      ["authorization_letter", "Authorization Letter"]
     ];
     const FIELDS = [
-      ["company_name", "企业名称"], ["unified_social_credit_code", "统一社会信用代码"],
-      ["registered_address", "注册地址"], ["business_address", "经营地址"],
-      ["legal_representative", "法定代表人"], ["id_number", "证件号码"],
-      ["contact_person", "联系人"], ["contact_phone", "联系电话"],
-      ["establishment_date", "成立日期"], ["business_scope", "经营范围"],
-      ["registered_capital", "注册资本"], ["industry", "所属行业"],
-      ["revenue", "营业收入"], ["statistical_period", "统计期间"],
-      ["currency", "币种"], ["amount_unit", "金额单位"],
-      ["bank_name", "开户行"], ["bank_account", "账号"],
-      ["material_date", "材料日期"], ["archive_version", "档案版本"]
+      ["company_name", "Company Name"], ["unified_social_credit_code", "Unified Social Credit Code"],
+      ["registered_address", "Registered Address"], ["business_address", "Business Address"],
+      ["legal_representative", "Legal Representative"], ["id_number", "ID Number"],
+      ["contact_person", "Contact Person"], ["contact_phone", "Contact Phone"],
+      ["establishment_date", "Establishment Date"], ["business_scope", "Business Scope"],
+      ["registered_capital", "Registered Capital"], ["industry", "Industry"],
+      ["revenue", "Revenue"], ["statistical_period", "Statistical Period"],
+      ["currency", "Currency"], ["amount_unit", "Amount Unit"],
+      ["bank_name", "Bank Name"], ["bank_account", "Bank Account"],
+      ["material_date", "Material Date"], ["archive_version", "Archive Version"]
     ];
     const SCENARIOS = {
-      new_record: { label: "首次建档", type: "新客户建档", fields: FIELDS.map(item => item[0]) },
-      information_update: { label: "资料变更", type: "经营地址变更", fields: ["business_address"] }
+      new_record: { label: "New Customer Record", type: "New Customer Record", fields: FIELDS.map(item => item[0]) },
+      information_update: { label: "Customer Information Update", type: "Business Address Update", fields: ["business_address"] }
     };
     const MATERIAL_EXAMPLES = {
       change_application: [
         {
           variant: "address_conflict",
-          label: "地址冲突示例",
-          file: "企业客户资料变更申请书_地址冲突测试.pdf"
+          label: "Address Conflict Example",
+          file: "Change application - address conflict test"
         },
         {
           variant: "quarterly_revenue",
-          label: "季度收入示例",
-          file: "企业客户资料变更申请书_季度收入测试.pdf"
+          label: "Quarterly Revenue Example",
+          file: "Change application - quarterly revenue test"
         }
       ],
       business_premises_proof: [
         {
           variant: "expired_premises",
-          label: "证明过期示例",
-          file: "经营场所证明_已过期测试.pdf"
+          label: "Expired Premises Example",
+          file: "Premises proof - expired test"
         }
       ],
       authorization_letter: [
         {
           variant: "missing_authorization",
-          label: "缺少授权示例",
-          file: "授权委托书（缺失材料场景）"
+          label: "Missing Authorization Example",
+          file: "Authorization letter - missing-document scenario"
         }
       ]
     };
     const STATUS = {
-      submitable: { label: "可提交", icon: "✓" },
-      needs_confirmation: { label: "需确认", icon: "!" },
-      needs_evidence: { label: "需补证", icon: "＋" },
-      prohibited: { label: "禁止写入", icon: "×" }
+      submitable: { label: "Ready to Submit", icon: "✓" },
+      needs_confirmation: { label: "Needs Confirmation", icon: "!" },
+      needs_evidence: { label: "Needs Evidence", icon: "+" },
+      prohibited: { label: "Write Blocked", icon: "×" }
     };
+    const FIELD_NAMES = Object.fromEntries(FIELDS);
+    const DISPLAY_TRANSLATIONS = [
+      ["杭州启衡精密机械有限公司_营业执照_20261121.pdf", "Business License - Qiheng - 20261121.pdf"],
+      ["杭州启衡精密机械有限公司_经营场所证明_20261121.pdf", "Business Premises Proof - Qiheng - 20261121.pdf"],
+      ["企业客户资料变更申请书_杭州启衡_20261121.pdf", "Change Application - Qiheng - 20261121.pdf"],
+      ["法定代表人授权委托书_杭州启衡_20261121.pdf", "Authorization Letter - Qiheng - 20261121.pdf"],
+      ["存量客户档案_杭州启衡_v7.pdf", "Existing Customer Archive - Qiheng - v7.pdf"],
+      ["经营场所证明_已过期测试.pdf", "Premises Proof - Expired Test.pdf"],
+      ["企业客户资料变更申请书_地址冲突测试.pdf", "Change Application - Address Conflict Test.pdf"],
+      ["企业客户资料变更申请书_季度收入测试.pdf", "Change Application - Quarterly Revenue Test.pdf"],
+      ["新客户建档", "New Customer Record"],
+      ["经营地址变更", "Business Address Update"],
+      ["资料变更", "Customer Information Update"],
+      ["首次建档", "New Customer Record"],
+      ["资料受理", "Document Intake"],
+      ["智能核验", "Smart Verification"],
+      ["人工复核", "Manual Review"],
+      ["确认回写", "Confirm & Write Back"],
+      ["草稿", "Draft"],
+      ["待核验", "Ready for Verification"],
+      ["核验中", "Verifying"],
+      ["待复核", "Ready for Review"],
+      ["回写中", "Writing Back"],
+      ["已完成", "Completed"],
+      ["正常流程", "Normal flow"],
+      ["地址材料冲突", "Address evidence conflict"],
+      ["经营场所证明过期", "Expired premises proof"],
+      ["季度收入证据不足", "Insufficient quarterly-revenue evidence"],
+      ["缺少授权委托书", "Missing authorization letter"],
+      ["杭州启衡精密机械有限公司", "Hangzhou Qiheng Precision Machinery Co., Ltd."],
+      ["杭州启衡精密机械有限公司_营业执照_20261121.pdf", "Business License - Qiheng - 20261121.pdf"],
+      ["杭州启衡精密机械有限公司_经营场所证明_20261121.pdf", "Business Premises Proof - Qiheng - 20261121.pdf"],
+      ["企业客户资料变更申请书_杭州启衡_20261121.pdf", "Change Application - Qiheng - 20261121.pdf"],
+      ["法定代表人授权委托书_杭州启衡_20261121.pdf", "Authorization Letter - Qiheng - 20261121.pdf"],
+      ["存量客户档案_杭州启衡_v7.pdf", "Existing Customer Archive - Qiheng - v7.pdf"],
+      ["经营场所证明_已过期测试.pdf", "Premises Proof - Expired Test.pdf"],
+      ["企业客户资料变更申请书_地址冲突测试.pdf", "Change Application - Address Conflict Test.pdf"],
+      ["企业客户资料变更申请书_季度收入测试.pdf", "Change Application - Quarterly Revenue Test.pdf"],
+      ["徐敏", "Xu Min"],
+      ["刘泽", "Liu Ze"],
+      ["周然", "Zhou Ran"],
+      ["杭州市临安区青山路19号", "No. 19 Qingshan Road, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道61号", "No. 61 Keji Avenue, Lin'an District, Hangzhou"],
+      ["杭州市临安区科技大道88号", "No. 88 Keji Avenue, Lin'an District, Hangzhou"],
+      ["机械零部件加工、销售及技术服务", "Machinery components processing, sales and technical services"],
+      ["500万元人民币", "CNY 5 million"],
+      ["通用设备制造业", "General equipment manufacturing"],
+      ["中国工商银行苏州工业园区支行", "ICBC Suzhou Industrial Park Branch"],
+      ["2025年度", "FY2025"],
+      ["2026年第3季度", "Q3 2026"],
+      ["万元", "CNY 10,000"],
+      ["季度收入变更", "Quarterly Revenue Update"],
+      ["证明过期示例", "Expired Premises Example"],
+      ["补充建档", "Supplementary Customer Record"],
+      ["演示任务：", "Demo task: "],
+      ["营业执照", "Business License"],
+      ["经营场所证明", "Business Premises Proof"],
+      ["变更申请书", "Change Application"],
+      ["授权委托书", "Authorization Letter"],
+      ["企业名称", "Company Name"],
+      ["统一社会信用代码", "Unified Social Credit Code"],
+      ["注册地址", "Registered Address"],
+      ["经营地址", "Business Address"],
+      ["法定代表人", "Legal Representative"],
+      ["证件号码", "ID Number"],
+      ["联系人", "Contact Person"],
+      ["联系电话", "Contact Phone"],
+      ["成立日期", "Establishment Date"],
+      ["经营范围", "Business Scope"],
+      ["注册资本", "Registered Capital"],
+      ["所属行业", "Industry"],
+      ["营业收入", "Revenue"],
+      ["统计期间", "Statistical Period"],
+      ["币种", "Currency"],
+      ["金额单位", "Amount Unit"],
+      ["开户行", "Bank Name"],
+      ["账号", "Bank Account"],
+      ["材料日期", "Material Date"],
+      ["档案版本", "Archive Version"],
+      ["材料与档案一致，来源定位完整。", "Material and archive values match; the source is fully located."],
+      ["材料拟提交值与既有档案不同，且未触发确定性异常规则。", "The proposed value differs from the archive and no deterministic rule was triggered."],
+      ["字段来源定位完整，且未触发确定性异常规则。", "The field has a complete source and no deterministic rule was triggered."],
+      ["不同材料给出了不一致的取值，需要人工确认。", "Materials provide conflicting values; human confirmation is required."],
+      ["该字段与既有档案不同，但本次业务任务未明确授权修改该字段。", "The field differs from the archive, but this task does not authorize changing it."],
+      ["统计期间为季度，不能直接作为年度营业收入依据。", "A quarterly period cannot directly support annual revenue."],
+      ["统一社会信用代码校验位不通过，禁止写入。", "The Unified Social Credit Code checksum failed; writing is blocked."],
+      ["材料之间存在多个不同取值。", "Multiple conflicting values were found across materials."],
+      ["需要补充核验。", "Additional verification is required."],
+      ["建议补证后再提交。", "Supplement the evidence before submission."],
+      ["建议客户经理确认后提交。", "The customer manager should confirm before submission."],
+      ["禁止提交：先修正校验失败或过期材料。", "Submission blocked: correct failed checks or expired materials first."],
+      ["全部字段可进入模拟变更集。", "All fields are eligible for the simulated change set."],
+      ["确认后进入模拟变更集", "Confirm to include in the simulated change set"],
+      ["请客户经理核对材料差异", "Ask the customer manager to review the discrepancy"],
+      ["补充材料或来源后重新核验", "Add missing evidence and rerun verification"],
+      ["禁止写入，修正材料后重跑", "Writing blocked until the materials are corrected"],
+      ["本地规则演示", "Local Rules Demo"],
+      ["风险路由（DeepSeek）", "Risk-Adaptive (DeepSeek)"],
+      ["双智能体（DeepSeek）", "Fixed Dual-Agent (DeepSeek)"],
+      ["单模型（DeepSeek）", "Single Model (DeepSeek)"],
+      ["材料尚未齐全", "Materials are incomplete"],
+      ["任务正在执行，暂时不能删除", "The task is running and cannot be deleted"],
+      ["任务路径无效", "Invalid task path"],
+      ["核验开始后不能修改任务信息", "Task information cannot be changed after verification starts"],
+      ["客户名称不能为空", "Customer name is required"],
+      ["业务类型不能为空", "Business type is required"],
+      ["处理字段格式无效", "Invalid authorized-field format"],
+      ["至少选择一个允许处理的字段", "Select at least one authorized field"],
+      ["任务不存在", "Task not found"],
+      ["无效的材料类型", "Invalid material type"],
+      ["请选择要上传的材料", "Select a material to upload"],
+      ["暂不支持该文件格式", "This file format is not supported"],
+      ["当前任务状态不允许替换材料", "Materials cannot be replaced in the current task state"],
+      ["无效的场景示例", "Invalid scenario example"],
+      ["场景示例与材料类型不匹配", "The scenario example does not match the material type"],
+      ["缺少授权示例只能用于授权委托书", "The missing-authorization example applies only to the authorization letter"],
+      ["当前任务状态不允许切换示例材料", "Scenario examples cannot be switched in the current task state"],
+      ["场景示例文件不存在", "Scenario example file not found"],
+      ["场景示例加载失败", "Failed to load the scenario example"],
+      ["材料路径超出任务目录", "Material path is outside the task directory"],
+      ["任务或材料不存在", "Task or material not found"],
+      ["材料无法预览", "Material preview unavailable"],
+      ["档案路径超出任务目录", "Archive path is outside the task directory"],
+      ["任务或既有档案不存在", "Task or existing archive not found"],
+      ["既有档案无法预览", "Archive preview unavailable"],
+      ["请选择既有档案 JSON 或 PDF", "Choose an existing archive in JSON or PDF format"],
+      ["既有档案必须是 JSON 或 PDF 文件", "The existing archive must be a JSON or PDF file"],
+      ["档案 JSON 必须包含 values 对象", "Archive JSON must contain a values object"],
+      ["档案格式无效", "Invalid archive format"],
+      ["当前任务状态不允许替换既有档案", "The existing archive cannot be replaced in the current task state"],
+      ["请先完成材料检查并进入待核验队列", "Complete material checks before verification"],
+      ["不支持的核验模式", "Unsupported verification mode"],
+      ["请选择最终确认字段", "Select fields for final confirmation"],
+      ["任务正在执行最终确认", "Final confirmation is already running"],
+      ["请先完成字段核验与客户经理复核", "Complete field verification and customer-manager review first"],
+      ["不支持的演示情形", "Unsupported demo scenario"],
+      ["单个文件不能超过20 MB", "Each file must be 20 MB or smaller"],
+      ["当前任务状态不允许继续修改字段", "Fields cannot be changed in the current task state"],
+      ["任务尚未生成核验结果", "Verification results are not available yet"],
+      ["系统维护字段不能由客户经理修改", "System-managed fields cannot be changed by the customer manager"],
+      ["核验结果中不存在该字段", "The field is not present in the verification results"],
+      ["请选择有效的客户经理处理方式", "Select a valid customer-manager decision"],
+      ["修改、补证或拒绝写入时必须填写处理说明", "A review note is required for a modification, evidence request or blocked write"],
+      ["该字段不在本次任务授权处理范围内", "The field is outside the authorized scope of this task"],
+      ["请至少选择一个最终确认字段", "Select at least one final-confirmation field"],
+      ["系统维护字段不能进入最终变更集", "System-managed fields cannot enter the final change set"],
+      ["请填写最终确认人", "Enter the final confirmer"],
+      ["请填写最终确认说明", "Enter the final confirmation note"],
+      ["没有可提交值", "has no submitable value"],
+      ["缺少原文证据，不能最终确认", "lacks source evidence and cannot be finally confirmed"],
+      ["当前状态为", "is currently"],
+      ["不能最终确认", "and cannot be finally confirmed"],
+      ["保存后回读校验失败", "Post-save read-back verification failed"],
+      ["当前模式强制使用核查智能体", "This mode always invokes the verification agent"],
+      ["双智能体对照组，每个案例都调用核查智能体。", "Fixed dual-agent comparison: every case invokes the verification agent."],
+      ["单模型对照组，不启用风险路由。", "Single-model comparison without risk routing."],
+      ["离线模式仅执行提取规则回归，不调用模型。", "Local mode runs extraction and rule regression only, without a model call."],
+      ["档案版本来自既有档案元数据。", "Archive version comes from existing-archive metadata."],
+      ["核查智能体返回的原文引用未能在对应材料中逐字确认。", "The verification agent's quoted source could not be found verbatim in the corresponding material."],
+      ["独立原文扫描发现不同材料取值冲突", "Independent source scan found conflicting values across materials"],
+      ["缺少必需材料", "Missing required material"],
+      ["相关字段不能直接提交", "related fields cannot be submitted directly"],
+      ["已于", "expired on"],
+      ["过期。", "."],
+      ["未从材料中提取到该字段值。", "No value was extracted for this field."],
+      ["字段有值但缺少文件、页码或原文定位。", "The field has a value but no document, page or source location."],
+      ["提取置信度较低", "Low extraction confidence"],
+      ["新材料日期早于既有档案日期，需要核实材料是否使用错误或过期。", "The new material date predates the existing archive; verify whether the wrong or an expired material was used."],
+      ["营业执照仍为注册地址，经营地址变更应由场所证明和变更申请共同佐证。", "The business license still shows the registered address; a business-address update requires both premises proof and the change application."],
+      ["当前任务状态不允许继续修改字段", "Fields cannot be changed in the current task state"]
+    ];
+
+    function localizeText(value) {
+      let text = String(value ?? "");
+      for (const [source, target] of DISPLAY_TRANSLATIONS) {
+        text = text.replaceAll(source, target);
+      }
+      return text;
+    }
+
+    function localizeSystemText(value, fallback = "The system message could not be displayed in English.") {
+      const text = localizeText(value).trim();
+      return text && !/[\p{Script=Han}]/u.test(text) ? text : fallback;
+    }
+
+    function displayTaskType(value) {
+      return localizeText(value || "—");
+    }
+
+    function displayDataValue(value) {
+      return localizeText(value);
+    }
     const DOCUMENT_NAMES = Object.fromEntries(MATERIAL_TYPES);
     function ledgerPageSizeForViewport() {
       if (window.innerWidth >= 1200 && window.innerHeight >= 900) return 12;
@@ -761,11 +953,11 @@
       reviewDrafts: new Map()
     };
     const PAGE_META = {
-      ledger: ["客户业务台账", "集中查看正在办理和已完成的客户资料核验任务。"],
-      intake: ["资料受理", "建立客户与业务上下文，受理材料和既有客户档案。"],
-      verify: ["智能核验", "运行提取、规则检查和智能体核查，查看字段证据。"],
-      review: ["人工复核", "处理需确认和需补证字段，记录客户经理判断。"],
-      confirm: ["确认回写", "完成最终确认、模拟写回、保存后回读与审计。"]
+      ledger: ["Customer Case Ledger", "Track active and completed customer-data verification tasks."],
+      intake: ["Document Intake", "Define the customer and business context, then receive materials and the existing archive."],
+      verify: ["Smart Verification", "Run extraction, deterministic rules and agent verification, then inspect evidence."],
+      review: ["Manual Review", "Resolve fields that need confirmation or more evidence and record the manager's decision."],
+      confirm: ["Confirmation & Write-back", "Complete final confirmation, simulated write-back, read-back and audit."]
     };
     const $ = selector => document.querySelector(selector);
     const esc = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -816,9 +1008,9 @@
         const stateLabel = button.querySelector(".nav-state");
         if (stateLabel) {
           stateLabel.textContent = completedStages[nav]
-            ? "完成"
+            ? "Done"
             : state.activeNav === nav && nav !== "ledger"
-              ? "当前"
+              ? "Current"
               : "";
         }
       });
@@ -844,11 +1036,11 @@
 
     function navigateTo(nav) {
       if (!navAvailability()[nav]) {
-        showToast(nav === "verify" ? "请先完成资料受理" : "请先完成智能核验");
+        showToast(nav === "verify" ? "Complete document intake first" : "Complete smart verification first");
         return;
       }
       if (nav === "confirm" && state.reviewDrafts.size) {
-        showToast("请先保存尚未提交的人工复核修改");
+        showToast("Save unsaved manual-review changes first");
         return;
       }
       state.activeNav = nav;
@@ -868,7 +1060,7 @@
       try {
         const response = await fetch("/api/tasks", { cache: "no-store" });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "业务台账加载失败");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to load the case ledger"));
         state.ledgerTasks = data.tasks || [];
         renderLedger();
       } catch (error) {
@@ -898,10 +1090,10 @@
       ).length;
       const completed = state.ledgerTasks.filter(task => task.status === "simulation_completed").length;
       $("#ledgerSummary").innerHTML = [
-        ["全部", total],
-        ["进行中", active],
-        ["待处理", attention],
-        ["已完成", completed]
+        ["All", total],
+        ["In Progress", active],
+        ["Needs Attention", attention],
+        ["Completed", completed]
       ].map(([label, count]) =>
         `<span class="ledger-stat"><strong>${count}</strong>${label}</span>`
       ).join("");
@@ -911,31 +1103,31 @@
       const pageTasks = filtered.slice(start, start + state.ledgerPageSize);
       renderLedgerPagination(state.ledgerPage, pageCount, filtered.length, start, pageTasks.length);
       if (!filtered.length) {
-        $("#ledgerList").innerHTML = '<div class="ledger-empty">暂无符合条件的客户业务。点击“新建任务”开始资料受理。</div>';
+        $("#ledgerList").innerHTML = '<div class="ledger-empty">No matching customer cases. Select New Task to begin document intake.</div>';
         return;
       }
       $("#ledgerList").innerHTML = pageTasks.map(task => {
         const completedTask = task.status === "simulation_completed";
         const reviewStage = task.status === "verification_completed";
         const archiveText = task.archive_required
-          ? (task.archive_present ? "已加载" : "待加载")
-          : "无需加载";
-        const updated = new Date(task.updated_at).toLocaleString("zh-CN", {
+          ? (task.archive_present ? "Loaded" : "Pending")
+          : "Not required";
+        const updated = new Date(task.updated_at).toLocaleString("en-US", {
           month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
         });
         return `
           <article class="ledger-row">
             <div class="ledger-company">
-              <strong>${esc(task.customer_name)}</strong>
+              <strong>${esc(localizeText(task.customer_name))}</strong>
             </div>
-            <div class="ledger-cell"><strong>${esc(task.scenario_label)}</strong><small>${esc(task.business_type)}</small></div>
-            <div class="ledger-cell"><span class="stage-badge ${completedTask ? "completed" : reviewStage ? "review" : ""}">${esc(task.stage_label)}</span><small>${esc(task.status_label)}</small></div>
-            <div class="ledger-cell"><strong>${task.material_count}/${task.required_material_count} 材料</strong><small>旧档案：${esc(archiveText)}</small></div>
-            <div class="ledger-cell"><strong>${task.risk_count}</strong><small>待处理风险</small></div>
+            <div class="ledger-cell"><strong>${esc(localizeSystemText(task.scenario_label, "Customer case"))}</strong><small>${esc(displayTaskType(task.business_type))}</small></div>
+            <div class="ledger-cell"><span class="stage-badge ${completedTask ? "completed" : reviewStage ? "review" : ""}">${esc(localizeSystemText(task.stage_label, "Current stage"))}</span><small>${esc(localizeSystemText(task.status_label, "In progress"))}</small></div>
+            <div class="ledger-cell"><strong>${task.material_count}/${task.required_material_count} Materials</strong><small>Archive: ${esc(archiveText)}</small></div>
+            <div class="ledger-cell"><strong>${task.risk_count}</strong><small>Open risks</small></div>
             <div class="ledger-cell"><strong>${esc(task.archive_version)}</strong><small>${esc(updated)}</small></div>
             <div class="ledger-actions-cell">
-              <button class="ledger-open" data-open-task="${esc(task.task_id)}">${completedTask ? "查看结果" : "继续办理"}</button>
-              <button class="ledger-delete" data-delete-task="${esc(task.task_id)}">删除</button>
+              <button class="ledger-open" data-open-task="${esc(task.task_id)}">${completedTask ? "View Results" : "Continue"}</button>
+              <button class="ledger-delete" data-delete-task="${esc(task.task_id)}">Delete</button>
             </div>
           </article>
         `;
@@ -954,10 +1146,10 @@
         .map(number => `<button class="page-button ${number === page ? "active" : ""}" data-ledger-page="${number}">${number}</button>`)
         .join("");
       $("#ledgerPagination").innerHTML = `
-        <span>第 ${page}/${pageCount} 页 · 显示 ${end ? start + 1 : 0}-${end}/${total}</span>
-        <button class="page-button" data-ledger-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>上一页</button>
+        <span>Page ${page}/${pageCount} · Showing ${end ? start + 1 : 0}-${end}/${total}</span>
+        <button class="page-button" data-ledger-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
         ${pages}
-        <button class="page-button" data-ledger-page="${page + 1}" ${page >= pageCount ? "disabled" : ""}>下一页</button>
+        <button class="page-button" data-ledger-page="${page + 1}" ${page >= pageCount ? "disabled" : ""}>Next</button>
       `;
       document.querySelectorAll("[data-ledger-page]").forEach(button =>
         button.addEventListener("click", () => {
@@ -974,7 +1166,7 @@
       try {
         const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, { cache: "no-store" });
         const task = await response.json();
-        if (!response.ok) throw new Error(task.error || "任务加载失败");
+        if (!response.ok) throw new Error(localizeSystemText(task.error, "Failed to load task"));
         state.task = task;
         state.scenario = task.scenario;
         state.activeNav = defaultNavForTask(task);
@@ -985,33 +1177,33 @@
         state.verificationPage = 1;
         state.finalSelection = null;
         state.reviewDrafts.clear();
-        $("#customerName").value = task.customer_name;
-        $("#businessType").value = task.business_type;
-        $("#taskDescription").value = task.description || "";
+        $("#customerName").value = localizeText(task.customer_name);
+        $("#businessType").value = displayTaskType(task.business_type);
+        $("#taskDescription").value = localizeText(task.description || "");
         $("#verificationMode").value = task.verification_mode || "offline";
         $("#createTaskButton").disabled = true;
-        $("#taskCreateState").textContent = "任务已创建";
+        $("#taskCreateState").textContent = "Task created";
         $("#taskCreateState").classList.add("done");
         document.querySelectorAll(".scenario-card").forEach(card =>
           card.classList.toggle("active", card.dataset.scenario === task.scenario)
         );
         renderFieldChecks();
         render();
-        showToast("已恢复客户任务");
+        showToast("Customer task restored");
       } catch (error) {
         showToast(error.message);
       }
     }
 
     async function deleteTask(taskId) {
-      if (!window.confirm("确定删除该客户任务及本地材料吗？此操作不可撤销。")) return;
+      if (!window.confirm("Delete this customer task and its local materials? This action cannot be undone.")) return;
       try {
         const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
           method: "DELETE"
         });
         if (!response.ok) {
           const data = await response.json();
-          throw new Error(data.error || "任务删除失败");
+          throw new Error(localizeSystemText(data.error, "Failed to delete task"));
         }
         state.ledgerTasks = state.ledgerTasks.filter(task => task.task_id !== taskId);
         if (state.task?.task_id === taskId) {
@@ -1022,7 +1214,7 @@
           state.activeNav = "ledger";
         }
         render();
-        showToast("任务已删除");
+        showToast("Task deleted");
       } catch (error) {
         showToast(error.message);
       }
@@ -1032,9 +1224,9 @@
       if (state.task && !force) {
         if (["draft", "ready_for_verification"].includes(state.task.status)) {
           resetTask(scenario, false);
-          showToast("已切换业务场景，请重新创建任务");
+          showToast("Business scenario changed; create a new task");
         } else {
-          showToast("任务已进入核验或写回阶段，不能切换业务场景");
+          showToast("The task has entered verification or write-back and cannot change scenario");
         }
         return;
       }
@@ -1079,8 +1271,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
-      const data = await readJsonResponse(response, "创建任务失败");
-      if (!response.ok) throw new Error(data.error || "创建任务失败");
+      const data = await readJsonResponse(response, "Failed to create task");
+      if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to create task"));
       return data;
     }
 
@@ -1090,13 +1282,13 @@
         state.activeNav = "intake";
         state.reviewDrafts.clear();
         $("#createTaskButton").disabled = true;
-        $("#taskCreateState").textContent = "任务已创建";
+        $("#taskCreateState").textContent = "Task created";
         $("#taskCreateState").classList.add("done");
         $("#materialsSection").classList.remove("hidden");
         $("#archiveSection").classList.toggle("hidden", state.scenario !== "information_update");
         render();
         void loadLedger();
-        showToast("任务已创建，可以上传材料");
+        showToast("Task created; you can now upload materials");
       } catch (error) {
         showToast(error.message);
       }
@@ -1111,15 +1303,15 @@
           method: "POST",
           body: form
         });
-        const data = await readJsonResponse(response, "上传失败");
+        const data = await readJsonResponse(response, "Upload failed");
         if (!response.ok) {
-          showToast(data.error || "上传失败");
+          showToast(localizeSystemText(data.error, "Upload failed"));
           return;
         }
         state.task = data;
         render();
         state.reviewDrafts.clear();
-        showToast(`${file.name} 已上传`);
+        showToast(`${file.name} uploaded`);
       } catch (error) {
         showToast(error.message);
       }
@@ -1134,15 +1326,15 @@
           method: "POST",
           body: form
         });
-        const data = await readJsonResponse(response, "档案上传失败");
+        const data = await readJsonResponse(response, "Archive upload failed");
         if (!response.ok) {
-          showToast(data.error || "档案上传失败");
+          showToast(localizeSystemText(data.error, "Archive upload failed"));
           return;
         }
         state.task = data;
         render();
         state.reviewDrafts.clear();
-        showToast(`既有档案已加载：${data.archive.source_format.toUpperCase()}，解析 ${data.archive.parsed_field_count} 个字段`);
+        showToast(`Existing archive loaded: ${data.archive.source_format.toUpperCase()}, ${data.archive.parsed_field_count} fields parsed`);
       } catch (error) {
         showToast(error.message);
       } finally {
@@ -1168,10 +1360,10 @@
           <div class="upload-item" data-drop-type="${type}">
             <div>
               <div class="upload-name"><span class="doc-icon"></span>${label}</div>
-              <p class="upload-meta ${material ? "ok" : "missing"}">${material ? `${esc(material.original_name)} · ${Math.ceil(material.size_bytes / 1024)} KB` : "尚未上传"}</p>
+              <p class="upload-meta ${material ? "ok" : "missing"}">${material ? `${esc(localizeText(material.original_name))} · ${Math.ceil(material.size_bytes / 1024)} KB` : "Not uploaded"}</p>
               ${examples.length ? `
                 <div class="material-examples">
-                  <span>场景示例</span>
+                  <span>Scenario examples</span>
                   ${examples.map(example => {
                     const alreadyMissing = example.variant === "missing_authorization" && !material;
                     return `<button
@@ -1182,21 +1374,21 @@
                       data-example-label="${esc(example.label)}"
                       title="${esc(example.file)}"
                       ${alreadyMissing ? "disabled" : ""}
-                    >${alreadyMissing ? "授权文件缺失（当前）" : esc(example.label)}</button>`;
+                    >${alreadyMissing ? "Authorization Missing (Current)" : esc(example.label)}</button>`;
                   }).join("")}
                   ${canRestoreStandard ? `<button
                     class="material-example-button"
                     type="button"
                     data-scenario-example="normal"
                     data-example-type="${type}"
-                    data-example-label="标准材料"
-                  >恢复标准材料</button>` : ""}
+                    data-example-label="Standard material"
+                  >Restore Standard Material</button>` : ""}
                 </div>
               ` : ""}
             </div>
             <div class="upload-actions">
-              ${material ? `<button class="secondary" type="button" data-preview-material="${type}">查看</button>` : ""}
-              <label class="secondary file-button">${material ? "替换文件" : "选择文件"}<input type="file" data-material-type="${type}"></label>
+              ${material ? `<button class="secondary" type="button" data-preview-material="${type}">View</button>` : ""}
+              <label class="secondary file-button">${material ? "Replace File" : "Choose File"}<input type="file" data-material-type="${type}"></label>
             </div>
           </div>
         `;
@@ -1229,7 +1421,7 @@
       const variant = button.dataset.scenarioExample;
       const exampleLabel = button.dataset.exampleLabel;
       button.disabled = true;
-      button.textContent = "正在切换...";
+      button.textContent = "Switching...";
       try {
         const response = await fetch(
           `/api/tasks/${state.task.task_id}/materials/${documentType}/example`,
@@ -1239,8 +1431,8 @@
             body: JSON.stringify({ variant })
           }
         );
-        const data = await readJsonResponse(response, "场景示例加载失败");
-        if (!response.ok) throw new Error(data.error || "场景示例加载失败");
+        const data = await readJsonResponse(response, "Failed to load scenario example");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to load scenario example"));
         state.task = data;
         state.reviewDrafts.clear();
         state.finalSelection = null;
@@ -1249,7 +1441,7 @@
         renderFieldChecks();
         render();
         void loadLedger();
-        showToast(`已载入场景示例：${exampleLabel}`);
+        showToast(`Scenario example loaded: ${exampleLabel}`);
       } catch (error) {
         button.disabled = false;
         button.textContent = exampleLabel;
@@ -1261,17 +1453,17 @@
       if (!state.task) return;
       const backdrop = $("#materialPreviewBackdrop");
       const body = $("#materialPreviewBody");
-      setText("materialPreviewTitle", DOCUMENT_NAMES[documentType] || "客户材料预览");
-      setText("materialPreviewMeta", "正在加载材料内容…");
-      body.innerHTML = '<div class="empty-results">正在读取材料…</div>';
+      setText("materialPreviewTitle", DOCUMENT_NAMES[documentType] || "Customer Material Preview");
+      setText("materialPreviewMeta", "Loading material content...");
+      body.innerHTML = '<div class="empty-results">Reading material...</div>';
       backdrop.classList.remove("hidden");
       try {
         const response = await fetch(
           `/api/tasks/${state.task.task_id}/materials/${documentType}/preview`,
           { cache: "no-store" }
         );
-        const data = await readJsonResponse(response, "材料无法预览");
-        if (!response.ok) throw new Error(data.error || "材料无法预览");
+        const data = await readJsonResponse(response, "Material preview unavailable");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Material preview unavailable"));
         showPreviewData(data);
       } catch (error) {
         body.innerHTML = `<div class="empty-results">${esc(error.message)}</div>`;
@@ -1282,17 +1474,17 @@
       if (!state.task?.archive) return;
       const backdrop = $("#materialPreviewBackdrop");
       const body = $("#materialPreviewBody");
-      setText("materialPreviewTitle", "既有客户档案");
-      setText("materialPreviewMeta", "正在加载档案内容…");
-      body.innerHTML = '<div class="empty-results">正在读取档案…</div>';
+      setText("materialPreviewTitle", "Existing Customer Archive");
+      setText("materialPreviewMeta", "Loading archive content...");
+      body.innerHTML = '<div class="empty-results">Reading archive...</div>';
       backdrop.classList.remove("hidden");
       try {
         const response = await fetch(
           `/api/tasks/${state.task.task_id}/archive/preview`,
           { cache: "no-store" }
         );
-        const data = await readJsonResponse(response, "既有档案无法预览");
-        if (!response.ok) throw new Error(data.error || "既有档案无法预览");
+        const data = await readJsonResponse(response, "Archive preview unavailable");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Archive preview unavailable"));
         showPreviewData(data);
       } catch (error) {
         body.innerHTML = `<div class="empty-results">${esc(error.message)}</div>`;
@@ -1305,13 +1497,13 @@
         ? `<img src="${esc(data.file_url)}" alt="${esc(data.original_name)}">`
         : `<pre class="preview-text">${esc(data.text)}</pre>`;
       const note = ["png", "jpg", "jpeg"].includes(data.preview_kind)
-        ? "图片材料当前不做OCR，展示的是上传原件；相关字段需要客户经理人工阅读或补证。"
-        : "以下内容来自可读取的文字层；扫描PDF若没有文字层，将无法自动解析。";
+        ? "OCR is not enabled for image materials. The uploaded original is shown and related fields require manual review or supporting evidence."
+        : "The text below comes from the document text layer. Scanned PDFs without a text layer cannot be parsed automatically.";
       $("#materialPreviewBody").innerHTML = `
         <p class="preview-note">${esc(note)}</p>
         ${imagePreview}
         <div class="preview-actions">
-          <a class="secondary" href="${esc(data.file_url)}" target="_blank" rel="noopener">打开原文件</a>
+          <a class="secondary" href="${esc(data.file_url)}" target="_blank" rel="noopener">Open Original File</a>
         </div>
       `;
     }
@@ -1353,43 +1545,43 @@
       $("#businessType").disabled = contextLocked;
       $("#taskDescription").disabled = contextLocked;
       $("#verificationMode").disabled = verifying || completed || finalizing || simulationComplete;
-      $("#taskId").textContent = task.customer_name;
+      $("#taskId").textContent = localizeText(task.customer_name);
       setText(
         "readinessTitle",
-        simulationComplete ? "模拟写回与回读完成" : finalizing ? "正在执行最终确认" : completed ? "核验结果已生成" : verifying ? "正在执行核验" : queued ? "等待第二阶段执行" : ready ? "可以开始核验" : "材料准备中"
+        simulationComplete ? "Simulated write-back and read-back complete" : finalizing ? "Final confirmation in progress" : completed ? "Verification results ready" : verifying ? "Verification in progress" : queued ? "Waiting for verification" : ready ? "Ready to verify" : "Preparing materials"
       );
       setText(
         "readinessHint",
-        simulationComplete ? "变更集已写入模拟档案，保存后回读逐字段一致。" : finalizing ? "系统正在检查授权范围、档案版本和幂等键。" : completed ? "逐字段结果和原文证据已生成，请完成客户经理复核。" : verifying ? "系统正在提取字段、执行规则并进行核查。" : queued ? "材料检查已完成，任务已进入待核验队列。" : ready ? "任务信息完整，材料清单已通过检查。" : "系统正在检查材料和任务范围是否完整。"
+        simulationComplete ? "The change set was saved to the simulated archive and every field matched on read-back." : finalizing ? "The system is checking authorization scope, archive version and idempotency." : completed ? "Field results and source evidence are ready for customer-manager review." : verifying ? "The system is extracting fields, applying rules and running verification." : queued ? "Material checks are complete and the task is queued for verification." : ready ? "Task information is complete and the material checklist passed." : "The system is checking material completeness and task scope."
       );
       updateCheck("#checkTask", true);
       updateCheck("#checkMaterials", materialsPresent, !materialsPresent);
       updateCheck("#checkArchive", archivePresent || !archiveRequired, archiveRequired && !archivePresent);
-      setText("archiveCheckLabel", archiveRequired ? "既有档案已加载" : "既有档案无需加载");
+      setText("archiveCheckLabel", archiveRequired ? "Existing archive loaded" : "Existing archive not required");
       updateCheck("#checkAuthorization", (task.authorized_fields || []).length > 0);
       $("#startVerificationButton").disabled = !ready || queued || verifying || completed || finalizing || simulationComplete;
-      $("#startVerificationButton").textContent = simulationComplete ? "任务已完成并冻结" : finalizing ? "正在最终确认..." : completed ? "核验结果已生成" : verifying ? "正在核验..." : queued ? "等待核验执行" : "开始核验";
+      $("#startVerificationButton").textContent = simulationComplete ? "Task Completed and Locked" : finalizing ? "Finalizing..." : completed ? "Verification Results Ready" : verifying ? "Verifying..." : queued ? "Waiting for Verification" : "Start Verification";
       const archiveFormat = task.archive?.source_format?.toUpperCase();
       const archiveFields = task.archive?.parsed_field_count;
       $("#archiveMeta").textContent = archivePresent
-        ? `${task.archive.original_name} · ${archiveFormat || "档案"} · 已解析 ${archiveFields ?? "—"} 个字段 · ${Math.ceil(task.archive.size_bytes / 1024)} KB`
-        : "尚未上传";
+        ? `${localizeText(task.archive.original_name)} · ${archiveFormat || "Archive"} · ${archiveFields ?? "—"} fields parsed · ${Math.ceil(task.archive.size_bytes / 1024)} KB`
+        : "Not uploaded";
       $("#archiveMeta").className = `upload-meta ${archivePresent ? "ok" : "missing"}`;
       $("#archivePreviewButton").classList.toggle("hidden", !archivePresent);
       renderUploads();
       if (simulationComplete) {
         $("#phaseNotice").className = "notice success";
-        $("#phaseNotice").textContent = "最终确认完成：模拟写回成功，保存后回读一致，原始档案未被修改。";
+        $("#phaseNotice").textContent = "Final confirmation complete: simulated write-back succeeded, read-back matched, and the original archive was not modified.";
         $("#progressTimeline").classList.add("visible");
         setTimeline(4, -1);
       } else if (finalizing) {
         $("#phaseNotice").className = "notice";
-        $("#phaseNotice").textContent = "正在校验最终变更集并执行模拟写入。";
+        $("#phaseNotice").textContent = "Validating the final change set and performing the simulated write.";
         $("#progressTimeline").classList.add("visible");
         setTimeline(3, 3);
       } else if (completed) {
         $("#phaseNotice").className = "notice success";
-        $("#phaseNotice").textContent = "字段核验完成。请复核字段，并在下方确认最终变更集。";
+        $("#phaseNotice").textContent = "Field verification is complete. Review the fields and confirm the final change set below.";
         $("#progressTimeline").classList.add("visible");
         setTimeline(3, 3);
       }
@@ -1401,12 +1593,12 @@
       if (!state.task) return;
       const button = $("#startVerificationButton");
       button.disabled = true;
-      button.textContent = "正在准备...";
+      button.textContent = "Preparing...";
       $("#customerName").disabled = true;
       $("#businessType").disabled = true;
       $("#taskDescription").disabled = true;
       $("#phaseNotice").className = "notice";
-      $("#phaseNotice").textContent = "正在检查材料清单与授权范围。";
+      $("#phaseNotice").textContent = "Checking the material checklist and authorized scope.";
       $("#progressTimeline").classList.add("visible");
       setTimeline(1, 1);
       state.activeNav = "verify";
@@ -1416,18 +1608,18 @@
         await syncTaskContext();
         const startResponse = await fetch(`/api/tasks/${state.task.task_id}/start`, { method: "POST" });
         const started = await startResponse.json();
-        if (!startResponse.ok) throw new Error(started.error || "暂时无法开始核验");
+        if (!startResponse.ok) throw new Error(localizeText(started.error) || "Verification cannot start yet");
         state.task = started;
-        button.textContent = "正在核验...";
-        $("#phaseNotice").textContent = "正在提取字段并执行规则与风险路由核验。";
+        button.textContent = "Verifying...";
+        $("#phaseNotice").textContent = "Extracting fields and running deterministic rules and risk-adaptive verification.";
         const mode = $("#verificationMode").value;
         const timelineRows = document.querySelectorAll("#progressTimeline .timeline-row");
         if (timelineRows[2]) {
           timelineRows[2].textContent = mode === "offline"
-            ? "执行规则核查与原文交叉扫描"
+            ? "Run rule checks and source cross-scans"
             : mode === "dual"
-              ? "执行提取与双智能体独立核查"
-              : "执行提取、规则与风险路由核查";
+              ? "Run extraction and independent dual-agent verification"
+              : "Run extraction, rules and risk-adaptive verification";
         }
         setTimeline(2, 2);
         const response = await fetch(`/api/tasks/${state.task.task_id}/verify`, {
@@ -1436,7 +1628,7 @@
           body: JSON.stringify({ mode })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "核验执行失败");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Verification failed"));
         state.task = data;
         state.activeNav = "review";
         state.verificationFilter = data.verification.report.items.some(item =>
@@ -1448,7 +1640,7 @@
         render();
         void loadLedger();
         $("#verificationSection").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast("字段核验完成");
+        showToast("Field verification complete");
       } catch (error) {
         try {
           const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
@@ -1474,7 +1666,7 @@
         })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "任务信息保存失败");
+      if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to save task information"));
       state.task = data;
     }
 
@@ -1506,13 +1698,13 @@
         state.activeNav !== "review" || !verification
       );
       if (!verification) {
-        setText("verificationTitle", "尚无可展示的核验结果");
-        setText("verificationMeta", "完成资料受理后，点击“开始核验”生成结果。");
+        setText("verificationTitle", "No verification results available");
+        setText("verificationMeta", "Complete document intake and select Start Verification to generate results.");
         $("#verificationMetrics").innerHTML = "";
         setText("scopeNote", "");
         $("#verificationFilters").innerHTML = "";
         $("#verificationPageBottom").innerHTML = "";
-        $("#verificationList").innerHTML = `<div class="empty-results">${state.task?.status === "verifying" ? "正在核验，请稍候。" : "当前尚未运行核验。"}</div>`;
+        $("#verificationList").innerHTML = `<div class="empty-results">${state.task?.status === "verifying" ? "Verification is running. Please wait." : "Verification has not been run yet."}</div>`;
         return;
       }
       const report = verification.report;
@@ -1523,35 +1715,35 @@
       scoped.forEach(item => { counts[itemStatus(item)] += 1; });
 
       const routing = report.routing?.triggered
-        ? `风险路由已触发 · ${report.routing.risk_level}`
-        : "风险路由未触发";
-      setText("verificationTitle", `${items.length} 项字段核验结果`);
+        ? `Risk routing triggered · ${report.routing.risk_level}`
+        : "Risk routing not triggered";
+      setText("verificationTitle", `${items.length} field verification results`);
       setText(
         "verificationMeta",
-        `${verification.mode_label} · 模型 ${report.model} · ${report.runtime_seconds} 秒 · ¥${report.estimated_cost_cny.toFixed(6)} · ${routing}`
+        `${localizeSystemText(verification.mode_label, "Verification mode")} · Model ${report.model} · ${report.runtime_seconds} s · CNY ${report.estimated_cost_cny.toFixed(6)} · ${routing}`
       );
       $("#verificationMetrics").innerHTML = [
-        ["submitable", counts.submitable, "可提交"],
-        ["confirmation", counts.needs_confirmation, "需确认"],
-        ["evidence", counts.needs_evidence, "需补证"],
-        ["prohibited", counts.prohibited, "禁止写入"]
+        ["submitable", counts.submitable, "Ready to Submit"],
+        ["confirmation", counts.needs_confirmation, "Needs Confirmation"],
+        ["evidence", counts.needs_evidence, "Needs Evidence"],
+        ["prohibited", counts.prohibited, "Write Blocked"]
       ].map(([kind, count, label]) =>
         `<div class="metric-card ${kind}"><strong>${count}</strong><span>${label}</span></div>`
       ).join("");
       setText(
         "scopeNote",
         excluded
-          ? `本次任务授权处理 ${scoped.length} 个字段；另有 ${excluded} 个字段仅查看，不能修改或写入。`
-          : `本次任务授权处理全部 ${scoped.length} 个字段。`
+          ? `${scoped.length} fields are authorized for this task; ${excluded} additional fields are read-only and cannot be modified or written.`
+          : `All ${scoped.length} fields are authorized for this task.`
       );
 
       const filters = [
-        ["all", "全部", items.length],
-        ["attention", "仅需处理", scoped.filter(item => itemStatus(item) !== "submitable").length],
-        ["submitable", "可提交", counts.submitable],
-        ["needs_confirmation", "需确认", counts.needs_confirmation],
-        ["needs_evidence", "需补证", counts.needs_evidence],
-        ["prohibited", "禁止写入", counts.prohibited]
+        ["all", "All", items.length],
+        ["attention", "Needs Action", scoped.filter(item => itemStatus(item) !== "submitable").length],
+        ["submitable", "Ready to Submit", counts.submitable],
+        ["needs_confirmation", "Needs Confirmation", counts.needs_confirmation],
+        ["needs_evidence", "Needs Evidence", counts.needs_evidence],
+        ["prohibited", "Write Blocked", counts.prohibited]
       ];
       $("#verificationFilters").innerHTML = filters.map(([key, label, count]) =>
         `<button class="filter-chip ${state.verificationFilter === key ? "active" : ""}" data-filter="${key}">${label} <b>${count}</b></button>`
@@ -1577,7 +1769,7 @@
         const filterMatch = state.verificationFilter === "all"
           || (state.verificationFilter === "attention" && item.scope_authorized && status !== "submitable")
           || (state.verificationFilter === status && item.scope_authorized);
-        const haystack = `${item.label} ${item.field} ${item.suggested_value ?? ""} ${item.archive_value ?? ""} ${item.reason}`.toLowerCase();
+        const haystack = `${FIELD_NAMES[item.field] || item.label} ${item.field} ${item.suggested_value ?? ""} ${item.archive_value ?? ""} ${localizeText(item.reason)}`.toLowerCase();
         return filterMatch && (!query || haystack.includes(query));
       });
       const pageCount = Math.max(1, Math.ceil(filtered.length / state.verificationPageSize));
@@ -1586,7 +1778,7 @@
       const pageItems = filtered.slice(start, start + state.verificationPageSize);
       renderVerificationPagination(state.verificationPage, pageCount, filtered.length, start, pageItems.length);
       if (!filtered.length) {
-        $("#verificationList").innerHTML = '<div class="empty-results">当前筛选条件下没有字段。</div>';
+        $("#verificationList").innerHTML = '<div class="empty-results">No fields match the current filter.</div>';
         if (reviewMode) updateReviewSaveState();
         return;
       }
@@ -1596,29 +1788,29 @@
         const status = itemStatus(item);
         const systemManaged = Boolean(item.system_managed) || item.field === "archive_version";
         const source = item.source
-          ? `${item.source.document_id === "archive" ? "既有档案" : (DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · 第 ${item.source.page ?? "—"} 页`
-          : "未定位到原文来源";
-        const quote = item.source?.quote || "核验结果未返回可定位的原文片段。";
-        const currentValue = draft?.value ?? review?.value ?? item.suggested_value;
+          ? `${item.source.document_id === "archive" ? "Existing Archive" : (DOCUMENT_NAMES[item.source.document_id] || item.source.document_id)} · Page ${item.source.page ?? "—"}`
+          : "Source location not available";
+        const quote = displayDataValue(item.source?.quote) || "The verification result did not include a locatable source excerpt.";
+        const currentValue = displayDataValue(draft?.value ?? review?.value ?? item.suggested_value);
         const currentDecision = draft?.decision ?? review?.decision ?? "accept";
         const currentNote = draft?.note ?? review?.note ?? "";
         return `
           <article class="result-field ${esc(status)} ${draft ? "has-draft" : ""}" data-review-card="${esc(item.field)}" data-auto-value="${esc(item.suggested_value)}" ${draft ? 'data-dirty="true"' : ""}>
             <div class="result-top">
-              <div class="result-title"><strong>${esc(item.label)}</strong><small>${esc(item.field)}</small></div>
-              <div class="result-reason">${esc(item.reason)}<br>${esc(item.action)}</div>
+              <div class="result-title"><strong>${esc(FIELD_NAMES[item.field] || item.label)}</strong><small>${esc(item.field)}</small></div>
+              <div class="result-reason">${esc(localizeSystemText(item.reason, "Verification reason unavailable in English."))}<br>${esc(localizeSystemText(item.action, "Review the field evidence."))}</div>
               <div class="result-badges">
                 ${statusBadge(status)}
-                ${systemManaged ? '<span class="scope-badge">系统字段 · 自动维护</span>' : item.scope_authorized ? "" : '<span class="scope-badge">范围外 · 仅查看</span>'}
+                ${systemManaged ? '<span class="scope-badge">System-managed · Automatic</span>' : item.scope_authorized ? "" : '<span class="scope-badge">Out of scope · Read-only</span>'}
               </div>
             </div>
             <div class="result-body">
               <div class="value-panel">
                 <div class="value-grid">
-                  <div><label>自动拟提交值</label><strong>${esc(item.suggested_value)}</strong></div>
-                  <div><label>既有档案</label><strong>${esc(item.archive_value)}</strong></div>
+                  <div><label>Automated proposed value</label><strong>${esc(displayDataValue(item.suggested_value))}</strong></div>
+                  <div><label>Existing archive</label><strong>${esc(displayDataValue(item.archive_value))}</strong></div>
                 </div>
-                <label class="evidence-title" for="value-${esc(item.field)}">客户经理采用值</label>
+                <label class="evidence-title" for="value-${esc(item.field)}">Customer Manager Value</label>
                 <input class="review-value" id="value-${esc(item.field)}" value="${esc(currentValue)}" ${item.scope_authorized && reviewMode && !systemManaged ? "" : "disabled"}>
               </div>
               <div class="evidence-panel">
@@ -1630,21 +1822,21 @@
               <div class="review-panel">
                 <div class="review-row">
                   <select data-review-decision>
-                    <option value="accept" ${currentDecision === "accept" ? "selected" : ""}>确认自动结果</option>
-                    <option value="modify" ${currentDecision === "modify" ? "selected" : ""}>采用我的修改</option>
-                    <option value="need_evidence" ${currentDecision === "need_evidence" ? "selected" : ""}>要求补证</option>
-                    <option value="reject" ${currentDecision === "reject" ? "selected" : ""}>拒绝写入</option>
-                    <option value="reset" ${currentDecision === "reset" ? "selected" : ""}>恢复自动结果</option>
+                    <option value="accept" ${currentDecision === "accept" ? "selected" : ""}>Accept Automated Result</option>
+                    <option value="modify" ${currentDecision === "modify" ? "selected" : ""}>Use My Value</option>
+                    <option value="need_evidence" ${currentDecision === "need_evidence" ? "selected" : ""}>Request More Evidence</option>
+                    <option value="reject" ${currentDecision === "reject" ? "selected" : ""}>Block Write</option>
+                    <option value="reset" ${currentDecision === "reset" ? "selected" : ""}>Reset to Automated Result</option>
                   </select>
-                  <textarea data-review-note placeholder="修改、补证或拒绝时填写原因和依据">${esc(currentNote)}</textarea>
+                  <textarea data-review-note placeholder="Provide the reason and evidence when modifying, requesting evidence or blocking a write">${esc(currentNote)}</textarea>
                 </div>
-                ${review ? `<div class="review-history">已记录：${esc(STATUS[review.status]?.label || review.status)}${review.note ? ` · ${esc(review.note)}` : ""}</div>` : ""}
-                ${draft ? '<div class="review-history">本页存在尚未保存的复核修改。</div>' : ""}
+                ${review ? `<div class="review-history">Recorded: ${esc(STATUS[review.status]?.label || review.status)}${review.note ? ` · ${esc(review.note)}` : ""}</div>` : ""}
+                ${draft ? '<div class="review-history">This page has unsaved review changes.</div>' : ""}
               </div>
             ` : systemManaged ? `
-              <div class="review-panel"><div class="review-history">该字段由系统在写回时自动维护，不进入客户经理最终变更集。</div></div>
+              <div class="review-panel"><div class="review-history">This field is maintained automatically during write-back and is excluded from the manager's final change set.</div></div>
             ` : reviewLocked && item.scope_authorized ? `
-              <div class="review-panel"><div class="review-history">最终变更集已冻结，字段处理结果不可再修改。</div></div>
+              <div class="review-panel"><div class="review-history">The final change set is locked; field decisions can no longer be changed.</div></div>
             ` : ""}
           </article>
         `;
@@ -1672,10 +1864,10 @@
         .map(number => `<button class="page-button ${number === page ? "active" : ""}" data-page-target="${number}">${number}</button>`)
         .join("");
       const html = `
-        <span>第 ${page}/${pageCount} 页 · 显示 ${end ? start + 1 : 0}-${end}/${total}</span>
-        <button class="page-button" data-page-target="${page - 1}" ${page <= 1 ? "disabled" : ""}>上一页</button>
+        <span>Page ${page}/${pageCount} · Showing ${end ? start + 1 : 0}-${end}/${total}</span>
+        <button class="page-button" data-page-target="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
         ${pages}
-        <button class="page-button" data-page-target="${page + 1}" ${page >= pageCount ? "disabled" : ""}>下一页</button>
+        <button class="page-button" data-page-target="${page + 1}" ${page >= pageCount ? "disabled" : ""}>Next</button>
       `;
       $("#verificationPageBottom").innerHTML = html;
       document.querySelectorAll("[data-page-target]").forEach(button =>
@@ -1703,20 +1895,20 @@
     function updateReviewSaveState() {
       const count = state.reviewDrafts.size;
       $("#reviewDirtyState").textContent = count
-        ? `有 ${count} 项修改尚未保存`
-        : "暂无未保存修改";
+        ? `${count} unsaved review change${count === 1 ? "" : "s"}`
+        : "No unsaved changes";
       $("#saveReviewPageButton").disabled = count === 0;
-      $("#saveReviewPageButton").textContent = count ? `保存复核（${count}）` : "保存复核";
+      $("#saveReviewPageButton").textContent = count ? `Save Review (${count})` : "Save Review";
     }
 
     async function saveReviewDrafts() {
       if (!state.reviewDrafts.size) {
-        showToast("当前没有需要保存的复核修改");
+        showToast("There are no review changes to save");
         return;
       }
       const button = $("#saveReviewPageButton");
       button.disabled = true;
-      button.textContent = "保存中...";
+      button.textContent = "Saving...";
       try {
         for (const [field, draft] of [...state.reviewDrafts.entries()]) {
           const response = await fetch(`/api/tasks/${state.task.task_id}/fields/${encodeURIComponent(field)}`, {
@@ -1725,13 +1917,13 @@
             body: JSON.stringify(draft)
           });
           const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "处理结果保存失败");
+          if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to save review decision"));
           state.task = data;
           state.reviewDrafts.delete(field);
         }
         render();
         void loadLedger();
-        showToast("当前复核修改已保存");
+        showToast("Review changes saved");
       } catch (error) {
         try {
           const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
@@ -1766,7 +1958,7 @@
       if (!verification) {
         $("#finalizationFormArea").classList.remove("hidden");
         $("#finalizationResult").classList.add("hidden");
-        $("#finalizationList").innerHTML = '<div class="empty-results">请先完成智能核验与人工复核。</div>';
+        $("#finalizationList").innerHTML = '<div class="empty-results">Complete smart verification and manual review first.</div>';
         return;
       }
       const simulationComplete = state.task.status === "simulation_completed";
@@ -1791,13 +1983,13 @@
             <label class="final-candidate">
               <input type="checkbox" data-final-field="${esc(item.field)}" ${state.finalSelection.has(item.field) ? "checked" : ""} ${state.task.status === "finalizing" ? "disabled" : ""}>
               <span>
-                <strong>${esc(item.label)}</strong>
-                <small>${esc(value)}${review?.note ? `<br>复核说明：${esc(review.note)}` : ""}</small>
+                <strong>${esc(FIELD_NAMES[item.field] || item.label)}</strong>
+                <small>${esc(displayDataValue(value))}${review?.note ? `<br>Review note: ${esc(review.note)}` : ""}</small>
               </span>
               ${statusBadge(status)}
             </label>
           `).join("")
-        : '<div class="empty-results">当前没有满足最终确认条件的字段，请先完成字段复核。</div>';
+        : '<div class="empty-results">No fields meet the final-confirmation requirements. Complete field review first.</div>';
       document.querySelectorAll("[data-final-field]").forEach(input =>
         input.addEventListener("change", () => {
           if (input.checked) state.finalSelection.add(input.dataset.finalField);
@@ -1812,36 +2004,36 @@
       const candidates = finalizationCandidates();
       const validFields = candidates.map(candidate => candidate.item.field);
       const selectedCount = validFields.filter(field => state.finalSelection?.has(field)).length;
-      setText("finalizationSummary", `已选 ${selectedCount} / ${validFields.length} 个可确认字段`);
+      setText("finalizationSummary", `${selectedCount} / ${validFields.length} eligible fields selected`);
       $("#selectAllFinal").textContent = selectedCount === validFields.length && validFields.length
-        ? "取消全选"
-        : "全选可确认字段";
+        ? "Clear Selection"
+        : "Select All Eligible Fields";
       const busy = state.task?.status === "finalizing";
       $("#confirmedBy").disabled = busy;
       $("#finalConfirmationNote").disabled = busy;
       $("#selectAllFinal").disabled = busy;
       $("#finalizeButton").disabled = busy || selectedCount === 0;
-      $("#finalizeButton").textContent = busy ? "正在写回并回读..." : "确认变更集并模拟写回";
+      $("#finalizeButton").textContent = busy ? "Writing back and reading back..." : "Confirm Change Set & Simulate Write-back";
     }
 
     async function handleFinalize() {
       const fields = [...(state.finalSelection || [])];
       if (!fields.length) {
-        showToast("请至少选择一个最终确认字段");
+        showToast("Select at least one field for final confirmation");
         return;
       }
       const confirmedBy = $("#confirmedBy").value.trim();
       const note = $("#finalConfirmationNote").value.trim();
       if (!confirmedBy || !note) {
-        showToast("请填写最终确认人和确认说明");
+        showToast("Enter the final confirmer and confirmation note");
         return;
       }
       const button = $("#finalizeButton");
       button.disabled = true;
-      button.textContent = "正在校验并回读...";
+      button.textContent = "Validating and reading back...";
       state.task.status = "finalizing";
-      setText("readinessTitle", "正在执行最终确认");
-      setText("readinessHint", "系统正在检查授权范围、档案版本和幂等键。");
+      setText("readinessTitle", "Final confirmation in progress");
+      setText("readinessHint", "The system is checking authorization scope, archive version and idempotency.");
       setTimeline(3, 3);
       renderFinalization();
       try {
@@ -1851,14 +2043,14 @@
           body: JSON.stringify({ fields, confirmed_by: confirmedBy, note })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "最终确认失败");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Final confirmation failed"));
         state.task = data;
         state.finalSelection = null;
         state.reviewDrafts.clear();
         render();
         void loadLedger();
         $("#finalizationSection").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast("模拟写回与保存后回读完成");
+        showToast("Simulated write-back and post-save read-back complete");
       } catch (error) {
         try {
           const response = await fetch(`/api/tasks/${state.task.task_id}`, { cache: "no-store" });
@@ -1876,47 +2068,47 @@
       const success = Boolean(audit.readback_verified);
       const fields = finalization.fields || [];
       const updatedNames = (audit.updated_fields || []).map(field =>
-        fields.find(item => item.field === field)?.label || field
+        FIELD_NAMES[field] || fields.find(item => item.field === field)?.label || field
       );
       $("#finalizationResult").innerHTML = `
         <div class="audit-hero ${success ? "" : "failed"}">
           <small>Controlled simulation audit</small>
-          <h3>${success ? "保存后回读一致" : "回读校验未通过"}</h3>
-          <p>${esc(audit.note)}</p>
+          <h3>${success ? "Read-back matches after save" : "Read-back verification failed"}</h3>
+          <p>${esc(localizeSystemText(audit.note, "Controlled local simulation. No real banking system was modified."))}</p>
         </div>
         <div class="audit-metrics">
-          <div class="audit-metric"><strong>${esc(audit.previous_version)} → ${esc(audit.committed_version || "未提交")}</strong><span>档案版本</span></div>
-          <div class="audit-metric"><strong>${esc(updatedNames.length)}</strong><span>回读一致字段</span></div>
-          <div class="audit-metric"><strong>${success ? "通过" : "失败"}</strong><span>回读结果</span></div>
-          <div class="audit-metric"><strong>否</strong><span>真实银行写回</span></div>
+          <div class="audit-metric"><strong>${esc(audit.previous_version)} → ${esc(audit.committed_version || "Not committed")}</strong><span>Archive version</span></div>
+          <div class="audit-metric"><strong>${esc(updatedNames.length)}</strong><span>Read-back matched fields</span></div>
+          <div class="audit-metric"><strong>${success ? "Passed" : "Failed"}</strong><span>Read-back result</span></div>
+          <div class="audit-metric"><strong>No</strong><span>Real bank write-back</span></div>
         </div>
         <div class="audit-checks">
-          <span class="audit-check">✓ 授权范围检查</span>
-          <span class="audit-check">✓ 档案版本检查</span>
-          <span class="audit-check">✓ 幂等键已生成</span>
-          <span class="audit-check">${success ? "✓" : "×"} 保存后回读</span>
+          <span class="audit-check">✓ Authorization scope checked</span>
+          <span class="audit-check">✓ Archive version checked</span>
+          <span class="audit-check">✓ Idempotency key generated</span>
+          <span class="audit-check">${success ? "✓" : "×"} Post-save read-back</span>
         </div>
         <div class="audit-meta">
-          <span>更新字段：${esc(updatedNames.join("、") || "—")}</span>
-          <span>确认人：${esc(finalization.confirmed_by)} · ${esc(new Date(finalization.confirmed_at).toLocaleString("zh-CN"))}</span>
-          <span>确认说明：${esc(finalization.note)}</span>
-          <span>提交编号</span><code>${esc(audit.commit_id)}</code>
-          <span>幂等键</span><code>${esc(audit.idempotency_key)}</code>
-          <span>写回前 SHA-256</span><code>${esc(audit.before_sha256)}</code>
-          <span>写回后 SHA-256</span><code>${esc(audit.after_sha256 || "—")}</code>
-          <span>模拟文件：${esc(finalization.commit_path)}</span>
+          <span>Updated fields: ${esc(updatedNames.join(", ") || "—")}</span>
+          <span>Confirmed by: ${esc(finalization.confirmed_by)} · ${esc(new Date(finalization.confirmed_at).toLocaleString("en-US"))}</span>
+          <span>Confirmation note: ${esc(finalization.note)}</span>
+          <span>Commit ID</span><code>${esc(audit.commit_id)}</code>
+          <span>Idempotency key</span><code>${esc(audit.idempotency_key)}</code>
+          <span>SHA-256 before write-back</span><code>${esc(audit.before_sha256)}</code>
+          <span>SHA-256 after write-back</span><code>${esc(audit.after_sha256 || "—")}</code>
+          <span>Simulation file: ${esc(finalization.commit_path)}</span>
         </div>
         <div class="audit-fields">
           ${fields.map(field => `
             <div class="audit-field">
-              <strong>${esc(field.label)}</strong>
-              <span>旧值：${esc(field.archive_value)}</span>
-              <span>新值：${esc(field.value)}</span>
+              <strong>${esc(FIELD_NAMES[field.field] || field.label)}</strong>
+              <span>Old value: ${esc(displayDataValue(field.archive_value))}</span>
+              <span>New value: ${esc(displayDataValue(field.value))}</span>
             </div>
           `).join("")}
         </div>
         <div class="audit-actions">
-          <button class="secondary" id="downloadAuditButton">导出审计 JSON</button>
+          <button class="secondary" id="downloadAuditButton">Export Audit JSON</button>
         </div>
       `;
       $("#downloadAuditButton").addEventListener("click", () => {
@@ -1941,13 +2133,13 @@
           if (option.value !== "offline") option.disabled = !enabled;
         });
         $("#modeHint").textContent = enabled
-          ? "DeepSeek 已配置，可选择风险路由、双智能体或单模型模式。"
-          : "后端未配置 DeepSeek API 密钥，当前使用本地规则演示；页面不会接触或暴露密钥。";
+          ? "DeepSeek is configured. Choose risk-adaptive, fixed dual-agent or single-model mode."
+          : "No DeepSeek API key is configured on the server. Local rules mode is active and the browser never receives the key.";
       } catch {
         [...$("#verificationMode").options].forEach(option => {
           if (option.value !== "offline") option.disabled = true;
         });
-        $("#modeHint").textContent = "无法确认模型配置，当前使用本地规则演示。";
+        $("#modeHint").textContent = "Model configuration could not be confirmed. Local rules mode is active.";
       }
     }
 
@@ -1959,15 +2151,15 @@
           body: JSON.stringify({ scenario, variant })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "示例任务创建失败");
+        if (!response.ok) throw new Error(localizeSystemText(data.error, "Failed to create demo task"));
         state.task = null;
         state.activeNav = "intake";
         state.reviewDrafts.clear();
         selectScenario(scenario);
         state.task = data;
-        $("#customerName").value = data.customer_name;
-        $("#businessType").value = data.business_type;
-        $("#taskDescription").value = data.description;
+        $("#customerName").value = localizeText(data.customer_name);
+        $("#businessType").value = displayTaskType(data.business_type);
+        $("#taskDescription").value = localizeText(data.description);
         $("#verificationMode").value = data.verification_mode || "offline";
         $("#createTaskButton").disabled = true;
         $("#materialsSection").classList.remove("hidden");
@@ -1982,7 +2174,7 @@
         renderFieldChecks();
         render();
         void loadLedger();
-        showToast("演示任务已载入");
+        showToast("Demo task loaded");
         return true;
       } catch (error) {
         showToast(error.message);
@@ -2000,7 +2192,7 @@
         if (input.type === "file") input.value = "";
       });
       $("#customerName").value = "";
-      $("#businessType").value = "新客户建档";
+      $("#businessType").value = "New Customer Record";
       $("#taskDescription").value = "";
       $("#verificationMode").value = "offline";
       $("#createTaskButton").disabled = false;
@@ -2012,23 +2204,23 @@
       $("#finalizationResult").classList.add("hidden");
       $("#progressTimeline").classList.remove("visible");
       $("#phaseNotice").className = "notice";
-      $("#phaseNotice").textContent = "材料检查通过后可执行字段核验；最终确认后仅在本地模拟写回与回读。";
+      $("#phaseNotice").textContent = "After material checks pass, run verification. Final confirmation only performs local simulated write-back and read-back.";
       resetCheck("#checkTask", 1);
       resetCheck("#checkMaterials", 2);
       resetCheck("#checkArchive", 3);
       resetCheck("#checkAuthorization", 4);
-      setText("archiveCheckLabel", "既有档案已加载");
-      setText("readinessTitle", "等待创建任务");
-      setText("readinessHint", "完成任务信息后，上传四类材料即可进入核验准备状态。");
-      $("#taskId").textContent = "尚未选择客户";
+      setText("archiveCheckLabel", "Existing archive loaded");
+      setText("readinessTitle", "Waiting for a task");
+      setText("readinessHint", "Complete the task information and upload all four materials to prepare for verification.");
+      $("#taskId").textContent = "No customer selected";
       $("#startVerificationButton").disabled = true;
-      $("#startVerificationButton").textContent = "开始核验";
+      $("#startVerificationButton").textContent = "Start Verification";
       state.verificationFilter = "all";
       state.query = "";
       state.verificationPage = 1;
       state.finalSelection = null;
       $("#fieldSearch").value = "";
-      $("#confirmedBy").value = "客户经理（本机演示）";
+      $("#confirmedBy").value = "Customer Manager (Local Demo)";
       $("#finalConfirmationNote").value = "";
       selectScenario(scenario, true);
       if (reconfigureModes) configureModes();
@@ -2070,7 +2262,7 @@
       if (state.task?.verification) renderVerificationList();
     });
     $("#toggleReviewHelp").addEventListener("click", () => {
-      showToast("修改、补证或拒绝写入时必须填写处理说明；“范围外”字段只能查看。");
+      showToast("A review note is required when modifying, requesting evidence or blocking a write. Out-of-scope fields are read-only.");
     });
     $("#selectAllFinal").addEventListener("click", () => {
       const fields = finalizationCandidates().map(candidate => candidate.item.field);
