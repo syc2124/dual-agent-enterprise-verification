@@ -132,7 +132,8 @@
     .stage-badge.completed { color: var(--green); background: var(--green-soft); }
     .stage-badge.review { color: var(--amber); background: var(--amber-soft); }
     .ledger-open { border: 1px solid #b8cadd; border-radius: 7px; padding: 5px 7px; color: var(--navy); background: white; font-size: 9px; font-weight: 750; white-space: nowrap; }
-    .ledger-actions-cell { display: flex; gap: 5px; justify-content: flex-end; }
+    .ledger-actions-cell { display: flex; gap: 4px; justify-content: flex-end; min-width: 0; }
+    .ledger-actions-cell button { padding: 5px 6px; font-size: 8px; white-space: nowrap; }
     .ledger-delete { border: 1px solid #ddb7b3; border-radius: 7px; padding: 5px 7px; color: var(--red); background: white; font-size: 9px; font-weight: 750; }
     .ledger-empty { padding: 34px 20px; text-align: center; border: 1px dashed #cdd9e4; border-radius: 12px; color: var(--muted); font-size: 11px; }
     .ledger-pagination {
@@ -1127,7 +1128,7 @@
             <div class="ledger-cell"><strong>${task.risk_count}</strong><small>Open risks</small></div>
             <div class="ledger-cell"><strong>${esc(task.archive_version)}</strong><small>${esc(updated)}</small></div>
             <div class="ledger-actions-cell">
-              <button class="ledger-open" data-open-task="${esc(task.task_id)}">${completedTask ? "View Results" : "Continue"}</button>
+              <button class="ledger-open" data-open-task="${esc(task.task_id)}">${completedTask ? "View" : "Continue"}</button>
               <button class="ledger-delete" data-delete-task="${esc(task.task_id)}">Delete</button>
             </div>
           </article>
